@@ -4,6 +4,22 @@ Elisio es una versión personalizada de **[Bloom](https://github.com/little-syst
 
 > **Crédito.** Todo el código base de este proyecto es de Bloom y pertenece a sus autores originales. Elisio parte de la versión `v3.11.0` de Bloom y se publica bajo la misma licencia, **GPL-3.0**. Este repositorio conserva el historial de commits original, así que cada línea heredada sigue a nombre de quien la escribió. Si te gusta lo que ves, visita y apoya el proyecto original: https://github.com/little-systems/bloom
 
+## Cómo se ve
+
+<p align="center">
+  <img src="docs/capturas/isla-cerrada.png" alt="Isla cerrada con el pollito y la hora" />
+  <br />
+  <img src="docs/capturas/isla-clima-hora-bateria.png" alt="Isla con clima, hora y batería" />
+</p>
+
+<p align="center">
+  <img src="docs/capturas/panel-controles.png" alt="Panel de controles: WiFi, Bluetooth, volumen y brillo" width="480" />
+  <img src="docs/capturas/panel-tareas.png" alt="Panel de tareas" width="480" />
+</p>
+
+<p align="center">
+  <img src="docs/capturas/panel-calendario.png" alt="Calendario y temporizador" width="620" />
+</p>
 ## Qué cambia respecto a Bloom 3.11.0
 
 - **Reproductor compacto**: barra de progreso ondulada, control de volumen siempre visible, insignia de nota en la carátula y letras sincronizadas desde [lrclib.net](https://lrclib.net).
@@ -32,3 +48,4 @@ El ejecutable queda en `src-tauri\target\release\bloom.exe` (se puede renombrar 
 ## Licencia
 
 [GPL-3.0](LICENSE), igual que Bloom. Consulta también [NOTICE.md](NOTICE.md). El README original de Bloom se conserva en [README.bloom.md](README.bloom.md).
+

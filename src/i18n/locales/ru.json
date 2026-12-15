@@ -44,10 +44,10 @@
 		},
 		"general": {
 			"language": "Язык",
-			"languageDesc": "Язык интерфейса Bloom",
+			"languageDesc": "Язык интерфейса Elisio",
 			"languageSystem": "Как в системе",
 			"launchAtLogin": "Запускать при входе",
-			"launchAtLoginDesc": "Автоматически открывать Bloom",
+			"launchAtLoginDesc": "Автоматически открывать Elisio",
 			"updateIndicator": "Индикатор обновлений",
 			"updateIndicatorDesc": "Показывать зелёную точку при наличии обновления",
 			"time24h": "24-часовой формат",
@@ -55,10 +55,10 @@
 			"lowBattery": "Уведомление о низком заряде",
 			"lowBatteryDesc": "Срабатывает при {{percent}}%",
 			"reset": "Сбросить настройки",
-			"resetDesc": "Вернуть все настройки и перезапустить Bloom",
-			"restart": "Перезапустить Bloom",
+			"resetDesc": "Вернуть все настройки и перезапустить Elisio",
+			"restart": "Перезапустить Elisio",
 			"restartDesc": "Заново инициализировать все компоненты",
-			"quit": "Выйти из Bloom",
+			"quit": "Выйти из Elisio",
 			"quitDesc": "Полностью закрыть приложение"
 		},
 		"appearance": {
@@ -84,7 +84,7 @@
 			"increaseScale": "Увеличить масштаб"
 		},
 		"dock": {
-			"enabled": "Док Bloom",
+			"enabled": "Док Elisio",
 			"enabledDesc": "Заменить панель задач Windows",
 			"behavior": "Поведение",
 			"behaviorDesc": "Выберите, как отображается док",
@@ -100,7 +100,7 @@
 			"startIconDesc": "Выберите значок кнопки «Пуск» в доке",
 			"startIconCustom": "Свой значок",
 			"startIconReset": "Сбросить по умолчанию",
-			"iconBloom": "Bloom",
+			"iconBloom": "Elisio",
 			"iconColorful": "Разноцветный",
 			"iconGolden": "Золотой",
 			"iconOrange": "Оранжевый",
@@ -141,11 +141,11 @@
 		},
 		"overlays": {
 			"volume": "Индикатор громкости",
-			"volumeDesc": "Оверлей громкости Bloom",
+			"volumeDesc": "Оверлей громкости Elisio",
 			"volumeEdge": "При наведении на край",
 			"volumeEdgeDesc": "Выезжать слева",
 			"brightness": "Индикатор яркости",
-			"brightnessDesc": "Оверлей яркости Bloom",
+			"brightnessDesc": "Оверлей яркости Elisio",
 			"brightnessEdge": "При наведении на край",
 			"brightnessEdgeDesc": "Выезжать справа"
 		},
@@ -156,7 +156,7 @@
 			"authorTitle": "sehaz на GitHub",
 			"checking": "Проверка...",
 			"available": "Доступно обновление (v{{version}})",
-			"upToDate": "У вас последняя версия Bloom",
+			"upToDate": "У вас последняя версия Elisio",
 			"downloading": "Загрузка обновления...",
 			"installing": "Установка...",
 			"noUpdates": "Обновления не найдены",
@@ -175,11 +175,11 @@
 			"importDesc": "Загрузить настройки из файла"
 		},
 		"dialogs": {
-			"resetTitle": "Сбросить Bloom к настройкам по умолчанию",
-			"resetBody": "Все настройки вернутся к значениям по умолчанию, и Bloom перезапустится. Закреплённые приложения и свои значки сохранятся.",
+			"resetTitle": "Сбросить Elisio к настройкам по умолчанию",
+			"resetBody": "Все настройки вернутся к значениям по умолчанию, и Elisio перезапустится. Закреплённые приложения и свои значки сохранятся.",
 			"resetConfirm": "Сбросить и перезапустить",
-			"exportTitle": "Экспорт настроек Bloom",
-			"importTitle": "Импорт настроек Bloom"
+			"exportTitle": "Экспорт настроек Elisio",
+			"importTitle": "Импорт настроек Elisio"
 		}
 	},
 	"dock": {
@@ -190,14 +190,14 @@
 			"changeIcon": "Изменить значок...",
 			"resetIcon": "Сбросить значок",
 			"addApp": "Добавить приложение в док...",
-			"bloomOptions": "Параметры Bloom",
+			"bloomOptions": "Параметры Elisio",
 			"quitApp": "Закрыть {{name}}"
 		},
 		"options": {
 			"openSettings": "Открыть настройки",
-			"restart": "Перезапустить Bloom",
+			"restart": "Перезапустить Elisio",
 			"clearIconCache": "Очистить кэш значков",
-			"quit": "Выйти из Bloom"
+			"quit": "Выйти из Elisio"
 		},
 		"addApp": {
 			"searchPlaceholder": "Поиск приложений...",
@@ -265,8 +265,8 @@
 			"energySaver": "Энергосбережение: {{state}} — нажмите, чтобы открыть настройки",
 			"systemTray": "Системный трей",
 			"notificationCenter": "Центр уведомлений",
-			"bloomSettings": "Настройки Bloom",
-			"restartBloom": "Перезапустить Bloom",
+			"bloomSettings": "Настройки Elisio",
+			"restartBloom": "Перезапустить Elisio",
 			"volume": "Громкость",
 			"brightness": "Яркость"
 		}

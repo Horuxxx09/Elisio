@@ -1,0 +1,131 @@
+/* The notch mascot. It is drawn by chickArt.ts; this file places it and
+   moves its parts. Lengths inside the drawing are in its own units. */
+.pet-chick {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	z-index: 6;
+	/* Sitting inside the pill it lets the pill take the pointer, so hovering it
+	   never counts as leaving the notch; the pill forwards its clicks. */
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.pet-chick.clickable {
+	pointer-events: auto;
+	cursor: pointer;
+}
+
+.pet-chick svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.pet-chick .look {
+	transition: transform 0.12s ease-out;
+}
+
+.pet-blink {
+	animation: pet-blink 4.4s infinite;
+	transform-box: fill-box;
+	transform-origin: center;
+}
+@keyframes pet-blink {
+	0%, 93%, 100% { transform: scaleY(1); }
+	96.5% { transform: scaleY(0.08); }
+}
+
+.pet-jump {
+	animation: pet-jump 1s infinite cubic-bezier(0.3, 0, 0.5, 1);
+}
+@keyframes pet-jump {
+	0%, 100% { transform: translateY(0); }
+	/* Short: sitting in the pill, the screen edge is right above its head. */
+	45% { transform: translateY(-7px); }
+}
+
+.pet-shadow-jump {
+	animation: pet-shadow-jump 1s infinite;
+	transform-box: fill-box;
+	transform-origin: center;
+}
+@keyframes pet-shadow-jump {
+	0%, 100% { transform: scaleX(1); opacity: 1; }
+	45% { transform: scaleX(0.6); opacity: 0.5; }
+}
+
+.pet-tw {
+	animation: pet-tw 1.2s infinite;
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.pet-tw.pet-late { animation-delay: 0.4s; }
+.pet-tw.pet-later { animation-delay: 0.8s; }
+@keyframes pet-tw {
+	0%, 100% { transform: scale(0.5); opacity: 0.3; }
+	50% { transform: scale(1.1); opacity: 1; }
+}
+
+.pet-z {
+	animation: pet-z 2.6s infinite;
+}
+.pet-z.pet-late { animation-delay: 1.3s; }
+@keyframes pet-z {
+	0% { transform: translate(0, 6px); opacity: 0; }
+	30% { opacity: 1; }
+	100% { transform: translate(7px, -9px); opacity: 0; }
+}
+
+.pet-breathe {
+	animation: pet-breathe 3s infinite ease-in-out;
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+}
+@keyframes pet-breathe {
+	0%, 100% { transform: scaleY(1); }
+	50% { transform: scaleY(1.045); }
+}
+
+.pet-bob {
+	animation: pet-bob 0.9s infinite ease-in-out;
+}
+@keyframes pet-bob {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(1.6px); }
+}
+
+/* Laughing: a quick little shake up and down. */
+.pet-laugh {
+	animation: pet-laugh 0.18s infinite ease-in-out;
+}
+@keyframes pet-laugh {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(-2.6px); }
+}
+
+/* Angry: it trembles sideways. */
+.pet-fume {
+	animation: pet-fume 0.14s infinite linear;
+}
+@keyframes pet-fume {
+	0%, 100% { transform: translateX(-1.1px); }
+	50% { transform: translateX(1.1px); }
+}
+
+.pet-drop {
+	animation: pet-drop 1.5s infinite ease-in;
+}
+@keyframes pet-drop {
+	0% { transform: translateY(-3px); opacity: 0; }
+	25% { opacity: 1; }
+	100% { transform: translateY(7px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pet-chick * {
+		animation: none !important;
+	}
+}

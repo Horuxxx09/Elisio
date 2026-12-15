@@ -14,6 +14,7 @@ import {
 	Headphones,
 	SlidersHorizontal,
 	Activity,
+	Bird,
 	X
 } from "lucide-react";
 import { SettingRow } from "./SettingRow";
@@ -44,6 +45,8 @@ interface NotchTabProps {
 	toggleDevicesPanel: () => void;
 	systemPanelEnabled: boolean;
 	toggleSystemPanel: () => void;
+	petEnabled: boolean;
+	togglePet: () => void;
 	enabledPanelCount: number;
 	notchRememberPanel: boolean;
 	toggleNotchRememberPanel: () => void;
@@ -98,6 +101,8 @@ export function NotchTab({
 	toggleDevicesPanel,
 	systemPanelEnabled,
 	toggleSystemPanel,
+	petEnabled,
+	togglePet,
 	enabledPanelCount,
 	notchRememberPanel,
 	toggleNotchRememberPanel,
@@ -163,6 +168,13 @@ export function NotchTab({
 						<option value="smart">{t("common.behavior.smart")}</option>
 						<option value="peek">{t("common.behavior.peek")}</option>
 					</select>
+				</SettingRow>
+
+				<SettingRow icon={Bird} label={t("settings.notch.pet")} desc={t("settings.notch.petDesc")}>
+					<label className="toggle-switch">
+						<input type="checkbox" checked={petEnabled} onChange={togglePet} />
+						<span className="slider"></span>
+					</label>
 				</SettingRow>
 
 				{notchMode !== "fixed" && (

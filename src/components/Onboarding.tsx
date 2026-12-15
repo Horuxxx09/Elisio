@@ -417,7 +417,7 @@ export function Onboarding({
 						<img className="onboarding-watermark" src="/bloom.png" alt="" />
 					</div>
 					<header className="onboarding-header">
-						<span>{"bloom"}</span>
+						<span>{"elisio"}</span>
 						<button
 							type="button"
 							aria-label={t("ui.onboarding.closeSetup")}

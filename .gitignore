@@ -36,3 +36,6 @@ skills-lock.json
 
 #agents
 .mimocode
+
+# Notas de trabajo del asistente
+.superpowers/

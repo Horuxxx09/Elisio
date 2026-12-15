@@ -1744,6 +1744,24 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
     tx
 }
 
+/// Whether the cursor (physical pixels) is over the mascot, whose box comes in
+/// the window's CSS pixels. Edges are rounded outwards and the far ones are
+/// exclusive, so the box never grows past the pixels the mascot covers.
+fn pet_rect_contains(
+    win_x: i32,
+    win_y: i32,
+    rect: &IntRect,
+    scale: f64,
+    cursor_x: i32,
+    cursor_y: i32,
+) -> bool {
+    let left = win_x + (rect.x as f64 * scale).floor() as i32;
+    let top = win_y + (rect.y as f64 * scale).floor() as i32;
+    let right = win_x + ((rect.x + rect.width) as f64 * scale).ceil() as i32;
+    let bottom = win_y + ((rect.y + rect.height) as f64 * scale).ceil() as i32;
+    cursor_x >= left && cursor_x < right && cursor_y >= top && cursor_y < bottom
+}
+
 fn dock_span_px(dock: IntRect, scale: f64) -> (i32, i32) {
     let left = (dock.x as f64 * scale) as i32;
     (left, left + (dock.width as f64 * scale) as i32)
@@ -2684,6 +2702,19 @@ fn update_main_interaction(
     if prev != new_val {
         let _ = app_handle.emit("notch-edge-hover", final_notch_hover);
         MH_LAST_TOP_EDGE_HOVER.store(new_val, Ordering::Relaxed);
+    }
+
+    // The mascot hangs outside the pill, also while the notch is tucked away,
+    // and stays clickable there: only its own box, nothing around it.
+    if !is_click_interactive {
+        if let Some((win_pos, _)) = main_rect_val {
+            let pet = crate::state::PET_RECT.try_lock().ok().and_then(|g| *g);
+            if let Some(rect) = pet {
+                if pet_rect_contains(win_pos.x, win_pos.y, &rect, scale, cursor.x, cursor.y) {
+                    is_click_interactive = true;
+                }
+            }
+        }
     }
 
     // An open dock menu no longer makes the notch take clicks: a press outside
@@ -4047,7 +4078,12 @@ pub unsafe extern "system" fn enum_windows_proc(hwnd: HWND, lparam: LPARAM) -> B
             }
 
             // Filter out system containers and background stuff
-            if title == "Program Manager" || title == "Bloom" || title == "Bloom Dock" {
+            if title == "Program Manager"
+                || title == "Bloom"
+                || title == "Bloom Dock"
+                || title == "Elisio"
+                || title == "Elisio Dock"
+            {
                 return true.into();
             }
 
@@ -4087,7 +4123,9 @@ pub unsafe extern "system" fn enum_windows_proc(hwnd: HWND, lparam: LPARAM) -> B
                         || (window_class == "#32770" && dialog_has_tab_control(hwnd));
 
                     // Filter out Bloom itself (except the Settings window) and some common background processes
-                    if (lowercase_path.contains("bloom.exe") && title != "Settings")
+                    if ((lowercase_path.contains("bloom.exe")
+                        || lowercase_path.contains(crate::utils::own_exe_name()))
+                        && title != "Settings")
                         || lowercase_path.contains("conhost.exe")
                         || (lowercase_path.contains("explorer.exe") && !is_explorer_window)
                         || lowercase_path.contains("shellexperiencehost.exe")
@@ -4637,6 +4675,27 @@ fn recover_from_webview_failure(handle: &AppHandle) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn pet_rect_contains_scales_css_rect_to_physical_pixels() {
+        use super::pet_rect_contains;
+        let rect = crate::types::IntRect {
+            x: 891,
+            y: 0,
+            width: 34,
+            height: 40,
+        };
+        assert!(pet_rect_contains(0, 0, &rect, 1.0, 891, 0));
+        assert!(pet_rect_contains(0, 0, &rect, 1.0, 924, 39));
+        assert!(!pet_rect_contains(0, 0, &rect, 1.0, 925, 10));
+        assert!(!pet_rect_contains(0, 0, &rect, 1.0, 900, 41));
+        // 150 %: the same CSS rect covers 1336..1387 x 0..60 physical pixels.
+        assert!(pet_rect_contains(0, 0, &rect, 1.5, 1337, 59));
+        assert!(!pet_rect_contains(0, 0, &rect, 1.5, 1335, 10));
+        // A window that does not start at the origin (second monitor).
+        assert!(pet_rect_contains(1920, 0, &rect, 1.0, 1920 + 900, 5));
+        assert!(!pet_rect_contains(1920, 0, &rect, 1.0, 900, 5));
+    }
+
     #[test]
     fn smart_dock_overlap_uses_the_expanded_bar_instead_of_the_live_pill() {
         let expanded = super::dock_span_px(

@@ -211,6 +211,26 @@ pub async fn update_notch_rect(rect: IntRect, scale: Option<f64>) {
     }
 }
 
+/// Where the mascot can be clicked, or `None` while it cannot (hidden, turned
+/// off, or sitting inside the pill, which takes its clicks for it).
+#[tauri::command]
+pub async fn update_pet_rect(rect: Option<IntRect>, scale: Option<f64>) {
+    store_webview_scale("main", scale);
+    if let Ok(mut r) = PET_RECT.lock() {
+        *r = rect;
+    }
+}
+
+/// The cursor in physical pixels, relative to the notch window's corner, so
+/// the mascot's eyes can follow it. `None` until the window's place is known.
+#[tauri::command]
+pub fn pet_cursor() -> Option<[i32; 2]> {
+    let (pos, _) = MAIN_WINDOW_RECT.lock().ok().and_then(|g| *g)?;
+    let mut cursor = windows::Win32::Foundation::POINT::default();
+    unsafe { windows::Win32::UI::WindowsAndMessaging::GetCursorPos(&mut cursor) }.ok()?;
+    Some([cursor.x - pos.x, cursor.y - pos.y])
+}
+
 #[tauri::command]
 pub fn set_window_height(window: Window, height: f64, scale: Option<f64>) {
     let fallback = window.scale_factor().unwrap_or(1.0);
@@ -761,7 +781,11 @@ fn is_bloom_launch_target(target: &str, identifier: &str) -> bool {
         || target.eq_ignore_ascii_case(identifier)
         || std::path::Path::new(target)
             .file_name()
-            .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("bloom.exe"))
+            .is_some_and(|name| {
+                let name = name.to_string_lossy();
+                name.eq_ignore_ascii_case("bloom.exe")
+                    || name.eq_ignore_ascii_case(crate::utils::own_exe_name())
+            })
 }
 
 /// Launches another instance of an app instead of focusing an existing window.

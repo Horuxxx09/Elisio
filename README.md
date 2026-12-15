@@ -1,186 +1,34 @@
-<div align="center">
+﻿# Elisio
 
-<img 
-  src="https://github.com/user-attachments/assets/962887ec-636b-4e0f-90eb-0862c0feefca" 
-  width="72"
-/>
+Elisio es una versión personalizada de **[Bloom](https://github.com/little-systems/bloom)**, la isla (notch) y dock para el escritorio de Windows creada por **sehaz** y el equipo **little-systems**.
 
-# Bloom
+> **Crédito.** Todo el código base de este proyecto es de Bloom y pertenece a sus autores originales. Elisio parte de la versión `v3.11.0` de Bloom y se publica bajo la misma licencia, **GPL-3.0**. Este repositorio conserva el historial de commits original, así que cada línea heredada sigue a nombre de quien la escribió. Si te gusta lo que ves, visita y apoya el proyecto original: https://github.com/little-systems/bloom
 
-<br/>
+## Qué cambia respecto a Bloom 3.11.0
 
-<!-- HERO SHOWCASE — full-width cinematic shot or video -->
-<!-- ![Hero](your-hero-url) -->
-<img width="1920" height="1080" alt="Bloom Hero" src="https://github.com/user-attachments/assets/22041f25-a69e-457d-80d9-7dfbfbed2d29" />
+- **Reproductor compacto**: barra de progreso ondulada, control de volumen siempre visible, insignia de nota en la carátula y letras sincronizadas desde [lrclib.net](https://lrclib.net).
+- **Barra de pestañas** en la isla abierta (`src/panels/NotchTabs.tsx`).
+- **Paneles nuevos** (`src/panels/`): buscador de aplicaciones, notas, tareas y portapapeles (30 elementos, texto y hasta 12 imágenes; la parte de imágenes está en `src-tauri/src/clipboard_history.rs`).
+- **Mascota**: un pollito en SVG que cuelga del borde de la pantalla, vive dentro de la isla, sigue el cursor con los ojos y cambia de ánimo (`src/pet/`). Se activa o desactiva en Ajustes > Notch.
+- **Nombre y logo propios**: el producto, las ventanas y el menú de la bandeja se llaman Elisio. El logo es un dibujo original de Julián Trujillo.
 
-<video width="1920" height="1080" src="https://github.com/user-attachments/assets/fa7f949b-d9c3-4a92-b00d-e1132c0f3ff1">
+Por decisión, los nombres internos no se cambiaron (identificador `com.sehaz.bloom`, claves de ajustes con prefijo `bloom-`, paquete de Cargo), para no romper la compatibilidad con el código de origen y facilitar la integración de futuras versiones.
 
-</div>
+La lista completa de cambios está en el historial de git: el primer commit propio de Elisio viene justo después de `chore(release): v3.11.0`.
 
----
+## Cómo compilar
 
-Bloom makes your Windows desktop feel alive.
+Requisitos: Windows 10/11, [Bun](https://bun.sh), [Rust](https://rustup.rs) y las herramientas de compilación de C++ de Visual Studio.
 
-Every transition is a physics simulation.
-Every element responds to touch.
-Every pixel is in motion.
-
-Your desktop has been asleep for years.
-This wakes it up.
-
----
-
-## The Island
-
-<!-- SHOWCASE: GIF or short clip — Island expanding, cycling through modes (3-5s) -->
-<!-- ![Island Demo](your-island-gif-url) -->
-
-<p align="center">
-  <img width="430" height="70" alt="Bloom Island" src="https://github.com/user-attachments/assets/0d723558-9df4-4214-b20e-4a1f97eb1f22" />
-</p>
-
-A notch at the top of your screen that adapts to what you're doing.
-
-Scroll or swipe to switch modes.
-Watch it transform.
-
-**Music** — album art, track info, playback controls. A visualizer that reacts to five frequency bands with spring physics. It moves when the music plays.
-
-<!-- SHOWCASE: GIF — music mode reacting to a song -->
-<!-- ![Music Visualizer](your-music-gif-url) -->
-
-**Command Center** — WiFi, Bluetooth, Do Not Disturb, volume, brightness. Everything you usually dig through settings for.
-
-<!-- SHOWCASE: GIF — command center toggling controls -->
-<!-- ![Command Center](your-command-center-gif-url) -->
-
-**Status** — Battery, weather. Your desktop, summarized.
-
-**Calendar** — A month view with a Pomodoro timer. Focus without switching apps.
-
-Each transition is spring-loaded.
-Width, height, border-radius, position — all animate independently.
-It feels mechanical. In a good way.
-
----
-
-## The Dock
-
-<!-- SHOWCASE: GIF — dock appearing on hover, drag-reorder, window previews -->
-<!-- ![Dock Demo](your-dock-gif-url) -->
-
-<p align="center">
-  <img width="576" height="102" alt="Bloom Dock" src="https://github.com/user-attachments/assets/96229f0e-1246-4baf-b8ad-3e8f77142a12" />
-</p>
-
-A taskbar that actually moves.
-
-Bloom replaces your native Windows taskbar.
-It sits at the bottom of your screen, always there when you need it.
-
-Drag to reorder.
-Hover for window previews.
-Right-click for context menus.
-
-It's not an overlay.
-It _is_ your taskbar.
-
-<!-- SHOWCASE: GIF — dock hover previews in action -->
-<!-- ![Window Previews](your-preview-gif-url) -->
-
----
-
-## Under the Hood
-
-<!-- SHOWCASE: Optional — architecture diagram or visual of the 5-window system -->
-<!-- ![Architecture](your-arch-url) -->
-
-A Rust backend that speaks directly to the Windows shell.
-
-Global hooks intercepting keys before Windows sees them.
-WASAPI capturing system audio in real-time.
-COM controlling your media sessions.
-WMI monitoring your hardware.
-
-The whole thing sleeps when you don't need it.
-The audio visualizer pauses when nothing's playing.
-The cursor monitor hides when the dock is gone.
-Thumbnails only refresh on focus.
-
-It's fast because it has to be.
-
----
-
-<!-- SHOWCASE: Full-width cinematic video or GIF montage -->
-<!-- ![Bloom Montage](your-montage-url) -->
-
----
-
-## 🛡️ Microsoft Defender
-
-Some users may see a Microsoft Defender warning when installing Bloom.
-
-The executable was submitted directly to Microsoft for analysis. Microsoft reviewed the file and confirmed that it **does not meet their criteria for malware or potentially unwanted applications**, and **the detection has been removed**.
-
-<p align="center">
-  <img width="800" alt="Microsoft Security Intelligence" src="https://github.com/user-attachments/assets/67ddddde-9c68-4338-a0f2-c5645e416514" />
-</p>
-
-<details>
-<summary>Still seeing the detection?</summary>
-
-Your system may still have the previous Defender signature cached. Microsoft recommends updating your Defender security intelligence.
-
-Open **Command Prompt as Administrator** and run:
-
-```cmd
-cd "C:\Program Files\Windows Defender"
-MpCmdRun.exe -removedefinitions -dynamicsignatures
-MpCmdRun.exe -SignatureUpdate
+```powershell
+bun install --frozen-lockfile
+bun run tauri build --no-bundle
 ```
 
-</details>
+El ejecutable queda en `src-tauri\target\release\bloom.exe` (se puede renombrar a `Elisio.exe`). La primera compilación tarda unos 15 minutos.
 
-## Get It Running
+> El actualizador integrado todavía apunta a las versiones oficiales de Bloom. Si lo aceptas, se instalará Bloom sin los cambios de Elisio.
 
-**Download** the latest build from [Releases](https://github.com/SehajveerSingh2005/bloom/releases/latest). Pick `x64` for most PCs, or `arm64` for Windows on ARM (Snapdragon and other ARM64 PCs).
+## Licencia
 
-Or build from source:
-
-```bash
-git clone https://github.com/SehajveerSingh2005/bloom.git
-cd bloom
-bun install
-bun run tauri dev
-```
-
-You'll need [Rust](https://rustup.rs/) and [Bun](https://bun.sh/). That's it. On Windows on ARM, also install the Visual Studio C++ ARM64 build tools and the Clang component, and put Clang on `PATH` (the `ring` crate needs it).
-
----
-
-## Contributing
-
-Bloom is open source.
-Found a bug? Open an issue.
-Have an idea? Open a feature request first — we'll agree on the approach before you write code. See [CONTRIBUTING.md](CONTRIBUTING.md).
-Want to just say it's cool? A star goes a long way.
-
-## Keep it blooming
-
-Bloom runs on spring physics. I run on coffee.
-
-[Buy me a coffee ↗](https://buymeacoffee.com/sehaz)
-
-Licensed under [GPLv3](LICENSE).
-
----
-
-<div align="center">
-
-**Your desktop is waiting.**
-
-</div>
-
-## Translations
-
-Help bring Bloom to your language—no coding needed. See [the translation guide](TRANSLATING.md). Partial translations are welcome; untranslated messages use English.
+[GPL-3.0](LICENSE), igual que Bloom. Consulta también [NOTICE.md](NOTICE.md). El README original de Bloom se conserva en [README.bloom.md](README.bloom.md).

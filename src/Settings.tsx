@@ -137,7 +137,7 @@ function SettingsApp() {
 			<div className="settings-body">
 				<div className="settings-sidebar">
 					<div className="settings-sidebar-intro">
-						<strong>Bloom</strong>
+						<strong>Elisio</strong>
 						<span>{t("ui.settings.makeItYours")}</span>
 					</div>
 					{TABS.map(({ id, icon: Icon }) => (
@@ -278,6 +278,8 @@ function SettingsApp() {
 							toggleDevicesPanel={settings.toggleDevicesPanel}
 							systemPanelEnabled={settings.systemPanelEnabled}
 							toggleSystemPanel={settings.toggleSystemPanel}
+							petEnabled={settings.petEnabled}
+							togglePet={settings.togglePet}
 							enabledPanelCount={settings.enabledPanelCount}
 							notchRememberPanel={settings.notchRememberPanel}
 							toggleNotchRememberPanel={settings.toggleNotchRememberPanel}

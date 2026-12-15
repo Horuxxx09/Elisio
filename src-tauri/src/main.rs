@@ -4,6 +4,7 @@ mod agent_alerts;
 mod battery;
 mod bluetooth;
 mod buds;
+mod clipboard_history;
 mod commands;
 mod diagnostics;
 mod dock_extras;
@@ -154,6 +155,8 @@ fn main() {
             launch_new_instance,
             update_dock_rect,
             update_notch_rect,
+            update_pet_rect,
+            pet_cursor,
             window_region::set_window_region,
             set_dock_hovered,
             set_dock_popup_active,
@@ -215,6 +218,10 @@ fn main() {
             get_disk_space,
             get_network_speed,
             system::get_system_snapshot,
+            clipboard_history::clipboard_sequence,
+            clipboard_history::clipboard_capture_image,
+            clipboard_history::clipboard_copy_image,
+            clipboard_history::clipboard_delete_images,
             export_settings_to_file,
             import_settings_from_file,
             reset_settings,
@@ -432,9 +439,9 @@ fn main() {
             {
                 use tauri::menu::{Menu, MenuItem};
                 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-                let quit_item = MenuItem::with_id(app, "quit", "Quit Bloom", true, None::<&str>)?;
+                let quit_item = MenuItem::with_id(app, "quit", "Quit Elisio", true, None::<&str>)?;
                 let restart_item =
-                    MenuItem::with_id(app, "restart", "Restart Bloom", true, None::<&str>)?;
+                    MenuItem::with_id(app, "restart", "Restart Elisio", true, None::<&str>)?;
                 let settings_item =
                     MenuItem::with_id(app, "settings", "Open Settings", true, None::<&str>)?;
                 let menu = Menu::with_items(app, &[&settings_item, &restart_item, &quit_item])?;
@@ -448,7 +455,7 @@ fn main() {
                 let ah = app.handle().clone();
                 TrayIconBuilder::new()
                     .icon(app.default_window_icon().unwrap().clone())
-                    .tooltip("Bloom")
+                    .tooltip("Elisio")
                     .menu(&menu)
                     .on_menu_event(move |_, event| match event.id().as_ref() {
                         "quit" => {

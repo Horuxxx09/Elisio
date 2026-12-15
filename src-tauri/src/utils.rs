@@ -2211,3 +2211,18 @@ mod tests {
         }
     }
 }
+
+/// This build's own executable file name in lowercase (for example
+/// "elisio.exe"), so a renamed build still recognizes its own windows.
+pub fn own_exe_name() -> &'static str {
+    static NAME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    NAME.get_or_init(|| {
+        std::env::current_exe()
+            .ok()
+            .and_then(|path| {
+                path.file_name()
+                    .map(|name| name.to_string_lossy().to_lowercase())
+            })
+            .unwrap_or_else(|| "bloom.exe".into())
+    })
+}

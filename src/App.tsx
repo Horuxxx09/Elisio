@@ -6,7 +6,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { getVersion } from "@tauri-apps/api/app";
 import type { UpdateCheckResult } from "./updater";
 import { batteryTooltip, type BatteryDetails } from "./batteryTooltip";
-import { createRegionSender, measureElements, notchPillBox, type RegionRect } from "./windowRegion";
+import { createRegionSender, measureElements, notchPillBox, padRect, type RegionRect } from "./windowRegion";
 import "./App.css";
 import { useOnboardingReveal } from "./hooks/useOnboardingReveal";
 import { initTheme } from "./theme";
@@ -43,6 +43,17 @@ import { deviceLookFor } from "./devices/deviceLooks";
 import type { BudLevel, BudsBattery } from "./devices/connectedDevices";
 import { ConnectedDevicesPanel } from "./components/ConnectedDevicesPanel";
 import { SystemPanel } from "./components/SystemPanel";
+import { NotchTabs, TAB_BAR_HEIGHT, TAB_MIN_WIDTH } from "./panels/NotchTabs";
+import type { TabId } from "./panels/NotchTabs";
+import { NotesPanel } from "./panels/NotesPanel";
+import { TasksPanel } from "./panels/TasksPanel";
+import { ClipboardPanel } from "./panels/ClipboardPanel";
+import { SearchPanel } from "./panels/SearchPanel";
+import { startClipboardWatcher } from "./panels/clipboardHistory";
+import { PetChick } from "./pet/PetChick";
+import { usePet } from "./pet/usePet";
+import { PET_SLOT, petBox, petClickBox } from "./pet/petState";
+import type { PetBox } from "./pet/petState";
 import { Calendar, calendarRows } from "./components/Calendar";
 import { useConnectedDevices } from "./hooks/useConnectedDevices";
 import { isWiredAudio, usbArtFor, usbDisplayName, type UsbIdentity } from "./devices/usbArtFor";
@@ -83,8 +94,27 @@ import {
  *   Dragging files onto the notch also opens the shelf. Wheel/swipe switches
  *   between tool panels, including when a live activity occupies the pill.
  */
-type NotchPanel = "calendar" | "command-center" | "devices" | "system";
-const NOTCH_PANELS: readonly NotchPanel[] = ["calendar", "command-center", "system", "devices"];
+type NotchPanel =
+	| "calendar"
+	| "command-center"
+	| "devices"
+	| "system"
+	| "search"
+	| "notes"
+	| "tasks"
+	| "clipboard";
+const NOTCH_PANELS: readonly NotchPanel[] = [
+	"calendar",
+	"command-center",
+	"system",
+	"devices",
+	"search",
+	"notes",
+	"tasks",
+	"clipboard"
+];
+// Panels that are always available (no setting turns them off).
+const BUILTIN_PANELS: readonly NotchPanel[] = ["search", "notes", "tasks", "clipboard"];
 const asNotchPanel = (value: unknown): NotchPanel | null =>
 	NOTCH_PANELS.includes(value as NotchPanel) ? (value as NotchPanel) : null;
 
@@ -462,6 +492,10 @@ type BloomMode =
 	| "bluetooth"
 	| "devices"
 	| "system"
+	| "search"
+	| "notes"
+	| "tasks"
+	| "clipboard"
 	| "device";
 
 // A device that just connected or disconnected, shown briefly in the pill.
@@ -902,6 +936,9 @@ function App() {
 	// The pill's target box in window CSS px, and the sender that applies the
 	// notch window's region (holding earlier regions while it shrinks).
 	const pillTargetRef = useRef<RegionRect | null>(null);
+	// The mascot's box at the place it is moving to, or null while not drawn.
+	const petBoxRef = useRef<PetBox | null>(null);
+	const petZoomRef = useRef(1);
 	const sendNotchRegion = useMemo(
 		() =>
 			createRegionSender((rects) => {
@@ -916,12 +953,16 @@ function App() {
 	const updateNotchRegion = () => {
 		const wanted: RegionRect[] = [];
 		if (pillTargetRef.current) wanted.push(pillTargetRef.current);
+		// The mascot where it is heading (padded for its swing, stars and Zs),
+		// plus where it is right now, measured below, so a slide is not cut.
+		if (petBoxRef.current) wanted.push(padRect(petBoxRef.current, 14 * petZoomRef.current));
 		// Each floating part, padded to cover what it paints outside its box: a
 		// tooltip card's shadow reaches 20px out plus a 6px drop, a bubble's
 		// glow less, and the screen corners nothing.
 		wanted.push(
 			...measureElements([
 				[".activity-bubble", 16],
+				[".pet-chick", 14],
 				[".status-tooltip", 28],
 				[".screen-corner", 0]
 			])
@@ -1127,6 +1168,10 @@ function App() {
 	const [settingsSystemPanelEnabled, setSettingsSystemPanelEnabled] = useState(
 		() => localStorage.getItem("bloom-notch-system-enabled") === "true"
 	);
+	// The mascot is on unless turned off in Settings.
+	const [settingsPetEnabled, setSettingsPetEnabled] = useState(
+		() => localStorage.getItem("bloom-pet-enabled") !== "false"
+	);
 	const connectedDevices = useConnectedDevices(
 		windowLabel === "main" && settingsDevicesPanelEnabled
 	);
@@ -1178,7 +1223,7 @@ function App() {
 	const [mediaLayout, setMediaLayout] = useState<"classic" | "compact">(
 		() => (localStorage.getItem("bloom-media-layout") as "classic" | "compact") || "classic"
 	);
-	const [compactVolumeExpanded, setCompactVolumeExpanded] = useState(false);
+	const [compactLyricsVisible, setCompactLyricsVisible] = useState(false);
 
 	// Weather hook
 	const {
@@ -1214,6 +1259,7 @@ function App() {
 				);
 				setSettingsDevicesPanelEnabled(getVal("bloom-notch-devices-enabled", "false") === "true");
 				setSettingsSystemPanelEnabled(getVal("bloom-notch-system-enabled", "false") === "true");
+				setSettingsPetEnabled(getVal("bloom-pet-enabled", "true") !== "false");
 				setSettingsTimerSoundEnabled(getVal("bloom-timer-sound-enabled", "true") !== "false");
 				setSettingsMusicModeEnabled(getVal("bloom-music-mode-enabled", "true") !== "false");
 				setRememberPanelEnabled(
@@ -1333,6 +1379,7 @@ function App() {
 			"bloom-notch-command-center-enabled": setSettingsControlsPanelEnabled,
 			"bloom-notch-devices-enabled": setSettingsDevicesPanelEnabled,
 			"bloom-notch-system-enabled": setSettingsSystemPanelEnabled,
+			"bloom-pet-enabled": setSettingsPetEnabled,
 			"bloom-timer-sound-enabled": setSettingsTimerSoundEnabled,
 			"bloom-music-mode-enabled": setSettingsMusicModeEnabled,
 			"bloom-notch-remember-panel": setRememberPanelEnabled,
@@ -1992,6 +2039,7 @@ function App() {
 		if (panel === "calendar") return settingsCalendarEnabled;
 		if (panel === "command-center") return settingsControlsPanelEnabled;
 		if (panel === "system") return settingsSystemPanelEnabled;
+		if (BUILTIN_PANELS.includes(panel)) return true;
 		return settingsDevicesPanelEnabled;
 	}
 
@@ -2238,6 +2286,10 @@ function App() {
 
 	// A click opens the last-used panel when memory is enabled, otherwise the
 	// selected default. If that panel is turned off, the first one that's on.
+	useEffect(() => {
+		if (windowLabel === "main") startClipboardWatcher();
+	}, [windowLabel]);
+
 	const openingPanel = (): NotchPanel => {
 		const preferred = rememberPanelEnabled ? (lastPanel ?? defaultPanel) : defaultPanel;
 		if (panelAvailable(preferred)) return preferred;
@@ -3205,7 +3257,7 @@ function App() {
 	const clock24hTrim = timeFormat24h ? 16 : 0;
 
 	// Calculate width dynamically based on enabled features
-	const getDynamicWidth = () => {
+	const getBaseWidth = () => {
 		if (agentAlert || (agentAlertOnScreen && !isOpen && !deviceAlertOnScreen)) {
 			const width = agentActivityFitWidth + 24;
 			return agentSessionsExpanded && agentSessionCount > 0
@@ -3219,6 +3271,7 @@ function App() {
 		if (bloomMode === "command-center" && isOpen) return COMMAND_CENTER_WIDTH;
 		if (bloomMode === "wifi" || bloomMode === "bluetooth") return COMMAND_CENTER_WIDTH;
 		if (bloomMode === "system") return SYSTEM_PANEL_WIDTH;
+		if (BUILTIN_PANELS.includes(bloomMode as NotchPanel)) return 360;
 		if (bloomMode === "devices") return 350;
 		if (showMusicOnStatusHover) {
 			return 170 + (settingsVisualizerEnabled ? 30 : 0);
@@ -3227,7 +3280,7 @@ function App() {
 			const totalWidgets = statusWidgets.left.length + statusWidgets.right.length;
 			return Math.max(Math.min(200 + totalWidgets * 50, 380) - clock24hTrim, statusFitWidth);
 		}
-		if (isMusicMode && isOpen) return mediaLayout === "compact" ? 300 : 340;
+		if (isMusicMode && isOpen) return mediaLayout === "compact" ? 380 : 340;
 		if ((showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered) return 200;
 
 		let w = 140 - clock24hTrim;
@@ -3239,7 +3292,7 @@ function App() {
 		return w;
 	};
 
-	const getDynamicHeight = () => {
+	const getBaseHeight = () => {
 		if (!isExpanded || !isVisible || isHidden) {
 			return isImpacted ? 28.9 : 44.2;
 		}
@@ -3264,6 +3317,10 @@ function App() {
 		}
 		if (bloomMode === "command-center") return isOpen ? 230 : 36;
 		if (bloomMode === "system") return SYSTEM_PANEL_HEIGHT;
+		if (bloomMode === "search") return 170;
+		if (bloomMode === "notes") return 170;
+		if (bloomMode === "tasks") return 210;
+		if (bloomMode === "clipboard") return 210;
 		if (bloomMode === "devices") {
 			return devicesPanelHeight;
 		}
@@ -3271,27 +3328,108 @@ function App() {
 		if (bloomMode === "status") return 36;
 		if (isMusicMode && isOpen) {
 			const hasProgressBar = (mediaInfo.duration_ms ?? 0) > 0;
-			let h = mediaLayout === "compact" ? (hasProgressBar ? 132 : 116) : 120;
-			if (mediaLayout === "compact") {
-				if (compactVolumeExpanded) h += 36;
-			}
+			let h = mediaLayout === "compact" ? (hasProgressBar ? 138 : 82) : 120;
+			if (mediaLayout === "compact" && compactLyricsVisible) h += 38;
 			return h;
 		}
 		return 36;
 	};
 
+	// Tab bar: shown above the open music view and every tool panel.
+	const showTabs = isOpen && (isMusicMode || asNotchPanel(bloomMode) !== null);
+	const tabList: TabId[] = [
+		...(mediaInfo.has_media && settingsMusicModeEnabled ? (["music"] as TabId[]) : []),
+		...(["search", "notes", "tasks", "clipboard", "calendar", "command-center", "system", "devices"] as TabId[]).filter(
+			(id) => panelAvailable(id as NotchPanel)
+		),
+		"settings"
+	];
+	const selectTab = (id: TabId) => {
+		if (id === "settings") {
+			openSettingsWindow();
+		} else if (id === "music") {
+			setBloomMode("music");
+		} else {
+			setBloomMode(id as NotchPanel);
+		}
+	};
+	// The mascot: drawn once the notch has settled after startup, and never
+	// while a fullscreen app hides the notch. It sits inside the closed pill
+	// when the pill shows its one normal row; otherwise it hangs outside.
+	const petOnScreen =
+		settingsPetEnabled && windowLabel === "main" && isReady && isVisible && isExpanded && !startupAnimating;
+	const petInside =
+		petOnScreen &&
+		!isHidden &&
+		!isOpen &&
+		!agentAlert &&
+		!agentAlertOnScreen &&
+		!deviceAlertOnScreen &&
+		bloomMode !== "announcement" &&
+		bloomMode !== "device" &&
+		bloomMode !== "shelf" &&
+		getBaseHeight() === 36;
+	const getDynamicWidth = () => {
+		// A slot on each side keeps the row centred with the mascot in it.
+		const w = getBaseWidth() + (petInside ? PET_SLOT * 2 : 0);
+		return showTabs ? Math.max(w, TAB_MIN_WIDTH) : w;
+	};
+	const getDynamicHeight = () => {
+		const h = getBaseHeight();
+		// In panels the tab bar takes the header strip; only the music view needs extra room.
+		return showTabs && isMusicMode && isExpanded && isVisible && !isHidden ? h + TAB_BAR_HEIGHT : h;
+	};
+
 	const isCalendarMode = bloomMode === "calendar";
+	// Hanging beside the pill, the mascot keeps clear of the bubbles on its side.
+	const agentBubbleShown =
+		visibleUnread.length > 0 && !agentSessionsExpanded && !isOpen && isVisible && !isHidden;
+	const petBubbleRoom = (showShelfBubble ? 54 : 0) + (agentBubbleShown ? 54 : 0);
+	const pet = usePet({
+		enabled: settingsPetEnabled,
+		notchVisible: petOnScreen,
+		notchHidden: isHidden,
+		inside: petInside,
+		pillWidth: getDynamicWidth(),
+		bubbleRoom: petBubbleRoom,
+		zoom: scale,
+		musicPlaying: isPlaying && mediaInfo.has_media,
+		timerRunning: isTimerRunning,
+		timerFinished: isTimerFinished,
+		charging: isCharging,
+		batteryLevel,
+		lowBatteryThreshold,
+		deviceConnectedKey: deviceAlert?.connected ? deviceAlert.id : null
+	});
+	const petSitting = pet.placement?.posture === "sit" && petInside;
+	const petTargetBox = pet.placement ? petBox(window.innerWidth, scale, pet.placement.left) : null;
+	petBoxRef.current = petTargetBox;
+	petZoomRef.current = scale;
+	// Only a hanging mascot needs its own clickable box: sitting, it is inside
+	// the pill, which is clickable already and forwards the click.
+	const petClickBoxNow = petTargetBox && !petSitting ? petClickBox(petTargetBox, scale) : null;
+	const petClickKey = petClickBoxNow
+		? [petClickBoxNow.x, petClickBoxNow.y, petClickBoxNow.width, petClickBoxNow.height].map(Math.round).join(",")
+		: null;
+	useEffect(() => {
+		if (windowLabel !== "main") return;
+		const rect = petClickKey?.split(",").map(Number) ?? null;
+		invoke("update_pet_rect", {
+			rect: rect ? { x: rect[0], y: rect[1], width: rect[2], height: rect[3] } : null,
+			scale: window.devicePixelRatio
+		}).catch(() => {});
+	}, [petClickKey, windowLabel]);
+	useEffect(
+		() => () => {
+			invoke("update_pet_rect", { rect: null }).catch(() => {});
+		},
+		[]
+	);
+
 	// Arrows switch between the two tool panels; wheel/swipe can also open one
 	// directly from the collapsed pill or a live activity.
 	const showPanelArrows =
 		isOpen && asNotchPanel(bloomMode) !== null && NOTCH_PANELS.filter(panelAvailable).length > 1;
-
-	// Close compact media player expansions when notch is unhovered or mode changes
-	useEffect(() => {
-		if (mediaLayout === "compact") {
-			setCompactVolumeExpanded(false);
-		}
-	}, [isHovered, mediaLayout, bloomMode]);
 
 	// The pill's target geometry: the animation springs toward it, and the
 	// window region below is cut from it, so the region is already at the
@@ -3388,6 +3526,19 @@ function App() {
 					}}
 					onClick={(e) => {
 						e.stopPropagation();
+						// The sitting mascot leaves the pointer to the pill, so its
+						// clicks arrive here: a click on it pokes it, nothing opens.
+						const box = petSitting ? petBoxRef.current : null;
+						if (
+							box &&
+							e.clientX >= box.x &&
+							e.clientX < box.x + box.width &&
+							e.clientY >= box.y &&
+							e.clientY < box.y + box.height
+						) {
+							pet.onPoke();
+							return;
+						}
 						if (!isOpen) openNotch(openingPanel());
 					}}
 					onHoverStart={() => {
@@ -3458,6 +3609,15 @@ function App() {
 									borderRadius: "inherit"
 								}}
 							>
+								{showTabs && (
+									<NotchTabs
+										overlay={!isMusicMode}
+										tabs={tabList}
+										active={bloomMode}
+										onSelect={selectTab}
+									/>
+								)}
+
 								{/* Faster Waiting Transition Area */}
 								<AnimatePresence mode="wait">
 									{isOpen && isMusicMode && !isCalendarMode ? (
@@ -3476,8 +3636,7 @@ function App() {
 													albumArtKey={albumArtKey}
 													isPlaying={isPlaying}
 													volume={displayVolume}
-													volumeExpanded={compactVolumeExpanded}
-													onVolumeExpandedChange={setCompactVolumeExpanded}
+													onLyricsVisibleChange={setCompactLyricsVisible}
 													onTogglePlayPause={togglePlayPause}
 													onVolumeChange={handleVolumeChange}
 													prevFront={prevFront}
@@ -3731,10 +3890,11 @@ function App() {
 											style={{ width: "100%" }}
 										>
 											<div
-												className="main-row"
+												className={petInside ? "main-row has-pet" : "main-row"}
 												// Compact activities yield the entire normal row as soon as a panel opens.
 												style={
 													(!isOpen && (agentAlert || agentAlertOnScreen)) ||
+													(showTabs && !isMusicMode) ||
 													bloomMode === "device" ||
 													deviceAlertOnScreen
 														? { visibility: "hidden" }
@@ -4057,6 +4217,28 @@ function App() {
 												lowThreshold={lowBatteryThreshold}
 												onContentHeight={setDevicesContentHeight}
 											/>
+										</motion.div>
+									)}
+								</AnimatePresence>
+
+								{/* Built-in panels: search, notes, tasks, clipboard */}
+								<AnimatePresence>
+									{(bloomMode === "search" ||
+										bloomMode === "notes" ||
+										bloomMode === "tasks" ||
+										bloomMode === "clipboard") && (
+										<motion.div
+											key={`${bloomMode}-view`}
+											style={{ width: "100%", flex: 1, minHeight: 0 }}
+											initial={{ opacity: 0 }}
+											animate={{ opacity: 1 }}
+											exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.1 } }}
+											transition={{ type: "spring", stiffness: 400, damping: 30 }}
+										>
+											{bloomMode === "search" && <SearchPanel />}
+											{bloomMode === "notes" && <NotesPanel />}
+											{bloomMode === "tasks" && <TasksPanel />}
+											{bloomMode === "clipboard" && <ClipboardPanel />}
 										</motion.div>
 									)}
 								</AnimatePresence>
@@ -4751,6 +4933,20 @@ function App() {
 						)}
 					</AnimatePresence>
 				</motion.div>
+				<AnimatePresence onExitComplete={() => reportNotchRect.current()}>
+					{pet.placement && (
+						<PetChick
+							key="pet"
+							mood={pet.mood}
+							posture={pet.placement.posture}
+							left={pet.placement.left}
+							lookRef={pet.lookRef}
+							clickable={!petSitting}
+							onPoke={pet.onPoke}
+							onSettled={() => reportNotchRect.current()}
+						/>
+					)}
+				</AnimatePresence>
 				<AnimatePresence onExitComplete={() => reportNotchRect.current()}>
 					{visibleUnread.length > 0 && !agentSessionsExpanded && !isOpen && isVisible && !isHidden && (
 						<motion.button ref={agentBubbleRef} type="button" className={`activity-bubble agent-bubble kind-${visibleUnread[0].kind}`}

@@ -77,10 +77,10 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | Reference key | English text |
 | --- | --- |
 | `settings.general.language` | Language |
-| `settings.general.languageDesc` | Bloom's display language |
+| `settings.general.languageDesc` | Elisio's display language |
 | `settings.general.languageSystem` | System default |
 | `settings.general.launchAtLogin` | Launch at Login |
-| `settings.general.launchAtLoginDesc` | Open Bloom automatically |
+| `settings.general.launchAtLoginDesc` | Open Elisio automatically |
 | `settings.general.updateIndicator` | Update Indicator |
 | `settings.general.updateIndicatorDesc` | Show green dot when update available |
 | `settings.general.time24h` | 24-Hour Time |
@@ -88,10 +88,10 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.general.lowBattery` | Low Battery Alert |
 | `settings.general.lowBatteryDesc` | Trigger at {{percent}}% |
 | `settings.general.reset` | Reset to Defaults |
-| `settings.general.resetDesc` | Restore all settings and restart Bloom |
-| `settings.general.restart` | Restart Bloom |
+| `settings.general.resetDesc` | Restore all settings and restart Elisio |
+| `settings.general.restart` | Restart Elisio |
 | `settings.general.restartDesc` | Reinitialize all components |
-| `settings.general.quit` | Quit Bloom |
+| `settings.general.quit` | Quit Elisio |
 | `settings.general.quitDesc` | Exit application completely |
 | `settings.general.languageFallbackDesc` | Untranslated text uses English. Community translations may be incomplete. |
 
@@ -124,7 +124,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 
 | Reference key | English text |
 | --- | --- |
-| `settings.dock.enabled` | Bloom Dock |
+| `settings.dock.enabled` | Elisio Dock |
 | `settings.dock.enabledDesc` | Replace Windows taskbar |
 | `settings.dock.behavior` | Behavior |
 | `settings.dock.behaviorDesc` | Choose how the dock appears |
@@ -142,7 +142,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.dock.startIconDesc` | Choose the dock start button icon |
 | `settings.dock.startIconCustom` | Custom icon |
 | `settings.dock.startIconReset` | Reset to default |
-| `settings.dock.iconBloom` | Bloom |
+| `settings.dock.iconBloom` | Elisio |
 | `settings.dock.iconColorful` | Colorful |
 | `settings.dock.iconGolden` | Golden |
 | `settings.dock.iconOrange` | Orange |
@@ -154,6 +154,8 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | --- | --- |
 | `settings.notch.behavior` | Notch Behavior |
 | `settings.notch.behaviorDesc` | Choose how the notch appears |
+| `settings.notch.pet` | Mascot |
+| `settings.notch.petDesc` | A little chick that lives in the notch and follows your cursor |
 | `settings.notch.peekDelay` | Peek Delay |
 | `settings.notch.peekInstant` | Reveal instantly on top-edge contact |
 | `settings.notch.peekDelayed` | Rest on the top edge for {{ms}}ms to reveal |
@@ -192,11 +194,11 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | Reference key | English text |
 | --- | --- |
 | `settings.overlays.volume` | Volume HUD |
-| `settings.overlays.volumeDesc` | Bloom volume overlay |
+| `settings.overlays.volumeDesc` | Elisio volume overlay |
 | `settings.overlays.volumeEdge` | Show on Edge Hover |
 | `settings.overlays.volumeEdgeDesc` | Slide in from left edge |
 | `settings.overlays.brightness` | Brightness HUD |
-| `settings.overlays.brightnessDesc` | Bloom brightness overlay |
+| `settings.overlays.brightnessDesc` | Elisio brightness overlay |
 | `settings.overlays.brightnessEdge` | Show on Edge Hover |
 | `settings.overlays.brightnessEdgeDesc` | Slide in from right edge |
 
@@ -210,7 +212,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.about.authorTitle` | sehaz on GitHub |
 | `settings.about.checking` | Checking... |
 | `settings.about.available` | Update Available (v{{version}}) |
-| `settings.about.upToDate` | Bloom is up to date |
+| `settings.about.upToDate` | Elisio is up to date |
 | `settings.about.downloading` | Downloading Update... |
 | `settings.about.installing` | Installing... |
 | `settings.about.noUpdates` | No updates found |
@@ -232,11 +234,11 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 
 | Reference key | English text |
 | --- | --- |
-| `settings.dialogs.resetTitle` | Reset Bloom to Defaults |
-| `settings.dialogs.resetBody` | All settings return to their defaults and Bloom restarts. Pinned apps and custom icons are kept. |
+| `settings.dialogs.resetTitle` | Reset Elisio to Defaults |
+| `settings.dialogs.resetBody` | All settings return to their defaults and Elisio restarts. Pinned apps and custom icons are kept. |
 | `settings.dialogs.resetConfirm` | Reset and Restart |
-| `settings.dialogs.exportTitle` | Export Bloom Settings |
-| `settings.dialogs.importTitle` | Import Bloom Settings |
+| `settings.dialogs.exportTitle` | Export Elisio Settings |
+| `settings.dialogs.importTitle` | Import Elisio Settings |
 
 ## Dock → Tray
 
@@ -258,7 +260,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `dock.menu.hideInBackground` | Hide from Dock when in Background |
 | `dock.menu.showInBackground` | Show in Dock when in Background |
 | `dock.menu.addApp` | Add App to Dock... |
-| `dock.menu.bloomOptions` | Bloom Options |
+| `dock.menu.bloomOptions` | Elisio Options |
 | `dock.menu.quitApp` | Quit {{name}} |
 
 ## Dock → Options
@@ -266,10 +268,10 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | Reference key | English text |
 | --- | --- |
 | `dock.options.openSettings` | Open Settings |
-| `dock.options.restart` | Restart Bloom |
+| `dock.options.restart` | Restart Elisio |
 | `dock.options.clearIconCache` | Clear Icon Cache |
 | `dock.options.showHiddenBackground` | Show Hidden Background Apps |
-| `dock.options.quit` | Quit Bloom |
+| `dock.options.quit` | Quit Elisio |
 
 ## Dock → Add App
 
@@ -300,6 +302,12 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | --- | --- |
 | `dock.toast.setIconFailed` | Failed to set icon |
 | `dock.toast.actionFailed` | Could not complete this action. |
+
+## Notch → Pet
+
+| Reference key | English text |
+| --- | --- |
+| `notch.pet.label` | Mascot |
 
 ## Notch → Status
 
@@ -360,8 +368,8 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `notch.commandCenter.energySaver` | Energy Saver: {{state}} — Click to open Settings |
 | `notch.commandCenter.systemTray` | System Tray |
 | `notch.commandCenter.notificationCenter` | Notification Center |
-| `notch.commandCenter.bloomSettings` | Bloom Settings |
-| `notch.commandCenter.restartBloom` | Restart Bloom |
+| `notch.commandCenter.bloomSettings` | Elisio Settings |
+| `notch.commandCenter.restartBloom` | Restart Elisio |
 | `notch.commandCenter.volume` | Volume |
 | `notch.commandCenter.brightness` | Brightness |
 
@@ -384,6 +392,56 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `notch.system.quiet` | Quiet |
 | `notch.system.active` | Active |
 | `notch.system.busy` | Busy |
+
+## Notch → Tabs
+
+| Reference key | English text |
+| --- | --- |
+| `notch.tabs.music` | Music |
+| `notch.tabs.search` | Search apps |
+| `notch.tabs.notes` | Notes |
+| `notch.tabs.tasks` | Tasks |
+| `notch.tabs.clipboard` | Clipboard |
+| `notch.tabs.calendar` | Calendar |
+| `notch.tabs.controls` | Controls |
+| `notch.tabs.system` | System |
+| `notch.tabs.devices` | Devices |
+| `notch.tabs.settings` | Settings |
+
+## Notch → Notes
+
+| Reference key | English text |
+| --- | --- |
+| `notch.notes.placeholder` | Write a quick note… |
+
+## Notch → Tasks
+
+| Reference key | English text |
+| --- | --- |
+| `notch.tasks.placeholder` | New task… |
+| `notch.tasks.add` | Add task |
+| `notch.tasks.toggle` | Mark done |
+| `notch.tasks.remove` | Delete task |
+| `notch.tasks.empty` | No tasks yet |
+| `notch.tasks.clearDone` | Clear completed |
+
+## Notch → Clipboard
+
+| Reference key | English text |
+| --- | --- |
+| `notch.clipboard.empty` | Copy text or an image and it will show up here |
+| `notch.clipboard.copied` | Copied |
+| `notch.clipboard.remove` | Remove |
+| `notch.clipboard.clear` | Clear history |
+| `notch.clipboard.image` | Image |
+| `notch.clipboard.imageTitle` | Image, {{width}} × {{height}} px. Click to copy |
+
+## Notch → Search
+
+| Reference key | English text |
+| --- | --- |
+| `notch.search.placeholder` | Search apps… |
+| `notch.search.none` | No apps found |
 
 ## Weather → Conditions
 
@@ -488,7 +546,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.bluetoothPanel.bluetoothIsOff` | Bluetooth is off |
 | `ui.bluetoothPanel.moreBluetoothSettings` | More Bluetooth settings |
 | `ui.bluetoothPanel.refreshAndTryAgain` | Refresh and try again |
-| `ui.bluetoothPanel.bloomCanConnectHeadphonesAndSpeakersOnly` | Bloom can connect headphones and speakers only |
+| `ui.bluetoothPanel.bloomCanConnectHeadphonesAndSpeakersOnly` | Elisio can connect headphones and speakers only |
 | `ui.bluetoothPanel.theDeviceDidnTAnswerInTime` | The device didn't answer in time |
 | `ui.bluetoothPanel.pairingWasCancelled` | Pairing was cancelled |
 | `ui.bluetoothPanel.couldnTPairWithThisDevice` | Couldn't pair with this device |
@@ -541,8 +599,8 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.onboarding.theIsland` | The Island |
 | `ui.onboarding.theDock` | The Dock |
 | `ui.onboarding.default` | Default:  |
-| `ui.onboarding.welcomeToBloom` | Welcome to Bloom. |
-| `ui.onboarding.bloomMakesYourWindowsDesktopFeelAlive` | Bloom makes your Windows desktop feel alive. |
+| `ui.onboarding.welcomeToBloom` | Welcome to Elisio. |
+| `ui.onboarding.bloomMakesYourWindowsDesktopFeelAlive` | Elisio makes your Windows desktop feel alive. |
 | `ui.onboarding.meetTheIsland` | Meet the Island. |
 | `ui.onboarding.musicWidgetsAndQuickControlsTogetherAtTheTopOf` | Music, widgets and quick controls, together at the top of your screen. |
 | `ui.onboarding.keepItInReach` | Keep it in reach. |
@@ -552,11 +610,11 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.onboarding.giveYourAppsSomeSpace` | Give your apps some space. |
 | `ui.onboarding.chooseWhenYourDockStaysOnScreen` | Choose when your Dock stays on screen. |
 | `ui.onboarding.aLittleLessInterruption` | A little less interruption. |
-| `ui.onboarding.bloomBringsVolumeAndBrightnessControlsToTheSidesOf` | Bloom brings volume and brightness controls to the sides of your screen. |
+| `ui.onboarding.bloomBringsVolumeAndBrightnessControlsToTheSidesOf` | Elisio brings volume and brightness controls to the sides of your screen. |
 | `ui.onboarding.makeYourselfAtHome` | Make yourself at home. |
 | `ui.onboarding.aFewSmallChoicesYourWay` | A few small choices, your way. |
 | `ui.onboarding.alreadyBlooming` | Already blooming. |
-| `ui.onboarding.bloomIsAlreadyWorkingGoOnTryItOut` | Bloom is already working. Go on, try it out. |
+| `ui.onboarding.bloomIsAlreadyWorkingGoOnTryItOut` | Elisio is already working. Go on, try it out. |
 | `ui.onboarding.closeSetup` | Close setup |
 | `ui.onboarding.dark` | Dark |
 | `ui.onboarding.light` | Light |
@@ -580,8 +638,8 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.onboarding.useYourKeyboardControlsAsUsual` | Use your keyboard controls as usual. |
 | `ui.onboarding.enableEdgeHoverInSettings` | Enable edge hover in Settings. |
 | `ui.onboarding.openSettingsFromCommandCenter` | Open Settings from Command Center. |
-| `ui.onboarding.orRightClickTheDockForBloomOptions` | Or right-click the Dock for Bloom Options. |
-| `ui.onboarding.quitBloomToRestoreTheWindowsTaskbar` | Quit Bloom to restore the Windows taskbar. |
+| `ui.onboarding.orRightClickTheDockForBloomOptions` | Or right-click the Dock for Elisio Options. |
+| `ui.onboarding.quitBloomToRestoreTheWindowsTaskbar` | Quit Elisio to restore the Windows taskbar. |
 | `ui.onboarding.couldnTLoadSetupValue1` | Couldn't load setup: {{value1}} |
 | `ui.onboarding.couldnTFinishSetupPleaseTryAgainValue1` | Couldn't finish setup. Please try again. {{value1}} |
 | `ui.onboarding.couldnTChangeAppearancePleaseTryAgainValue1` | Couldn't change appearance. Please try again. {{value1}} |
@@ -679,7 +737,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 
 | Reference key | English text |
 | --- | --- |
-| `ui.aboutTab.bloomLogo` | Bloom Logo |
+| `ui.aboutTab.bloomLogo` | Elisio Logo |
 | `ui.aboutTab.sehaz` | sehaz |
 | `ui.aboutTab.exportFailedTryAgain` | Export failed. Try again. |
 | `ui.aboutTab.importFailedCheckTheFileAndTryAgain` | Import failed. Check the file and try again. |
@@ -725,14 +783,14 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.featurePreview.timeFormatAndUpdateStatusAsTheyAppearInThe` | Time format and update status as they appear in the notch. |
 | `ui.featurePreview.batteryAlert` | Battery alert |
 | `ui.featurePreview.theAlertThresholdControlsWhenTheLowBatteryPulseAppears` | The alert threshold controls when the low-battery pulse appears. |
-| `ui.featurePreview.yourCurrentThemeAppliedToBloomSActualNotchAnd` | Your current theme applied to Bloom's actual notch and dock surfaces. |
+| `ui.featurePreview.yourCurrentThemeAppliedToBloomSActualNotchAnd` | Your current theme applied to Elisio's actual notch and dock surfaces. |
 | `ui.featurePreview.resting` | Resting |
 | `ui.featurePreview.theSameCompactNotchShownOnYourDesktop` | The same compact notch shown on your desktop. |
 | `ui.featurePreview.deviceAlert` | Device alert |
-| `ui.featurePreview.bloomSUsbAlertWakesTheNotchEvenWhenIt` | Bloom's USB alert wakes the notch, even when it was hidden. |
+| `ui.featurePreview.bloomSUsbAlertWakesTheNotchEvenWhenIt` | Elisio's USB alert wakes the notch, even when it was hidden. |
 | `ui.featurePreview.musicControlsAppearWhenAPlayerIsActive` | Music controls appear when a player is active. |
-| `ui.featurePreview.theBloomDockRisesFromTheBottomEdge` | The Bloom dock rises from the bottom edge. |
-| `ui.featurePreview.bloomSVolumeHudSlidesInFromTheLeftEdge` | Bloom's volume HUD slides in from the left edge. |
+| `ui.featurePreview.theBloomDockRisesFromTheBottomEdge` | The Elisio dock rises from the bottom edge. |
+| `ui.featurePreview.bloomSVolumeHudSlidesInFromTheLeftEdge` | Elisio's volume HUD slides in from the left edge. |
 | `ui.featurePreview.theBrightnessHudAppearsOnTheRightEdge` | The brightness HUD appears on the right edge. |
 | `ui.featurePreview.1mb` | 1MB |
 | `ui.featurePreview.musicModeIsOff` | Music mode is off |
@@ -761,7 +819,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 
 | Reference key | English text |
 | --- | --- |
-| `ui.generalTab.welcomeToBloom` | Welcome to Bloom |
+| `ui.generalTab.welcomeToBloom` | Welcome to Elisio |
 | `ui.generalTab.replaySetupAndTheQuickGuide` | Replay setup and the quick guide |
 | `ui.generalTab.openSetup` | Open setup |
 | `ui.generalTab.saveBeforeSetup` | Save your settings successfully before opening setup. |
@@ -789,7 +847,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.notchTab.layoutAndVisualEffects` | Layout and visual effects |
 | `ui.notchTab.shelf` | Shelf |
 | `ui.notchTab.keepItems` | Keep Items |
-| `ui.notchTab.keepShelfItemsAfterBloomCloses` | Keep shelf items after Bloom closes |
+| `ui.notchTab.keepShelfItemsAfterBloomCloses` | Keep shelf items after Elisio closes |
 | `ui.notchTab.chooseStatusWidgets` | Choose status widgets  |
 | `ui.notchTab.arrangeWhatAppearsBesideTheClock` | Arrange what appears beside the clock |
 
@@ -807,7 +865,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | Reference key | English text |
 | --- | --- |
 | `ui.previewMediaPlayer.sampleTrack` | Sample track |
-| `ui.previewMediaPlayer.bloomPreview` | Bloom preview |
+| `ui.previewMediaPlayer.bloomPreview` | Elisio preview |
 | `ui.previewMediaPlayer.nextTrack` | Next track |
 | `ui.previewMediaPlayer.anotherTrack` | Another track |
 | `ui.previewMediaPlayer.previousSampleTrack` | Previous sample track |
@@ -836,12 +894,12 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 
 | Reference key | English text |
 | --- | --- |
-| `ui.settings.theEssentialsForHowBloomStartsAndRuns` | The essentials for how Bloom starts and runs. |
+| `ui.settings.theEssentialsForHowBloomStartsAndRuns` | The essentials for how Elisio starts and runs. |
 | `ui.settings.makeEverySurfaceFeelAtHomeOnYourDesktop` | Make every surface feel at home on your desktop. |
 | `ui.settings.chooseWhatAppearsAtTheTopOfYourScreen` | Choose what appears at the top of your screen. |
 | `ui.settings.shapeTheTaskbarReplacementAroundYourWorkflow` | Shape the taskbar replacement around your workflow. |
 | `ui.settings.keepQuickControlsVisibleOnlyWhenYouNeedThem` | Keep quick controls visible only when you need them. |
-| `ui.settings.connectYourAppsAndServicesToBloom` | Connect your apps and services to Bloom. |
+| `ui.settings.connectYourAppsAndServicesToBloom` | Connect your apps and services to Elisio. |
 | `ui.settings.versionUpdatesAndYourSettingsData` | Version, updates and your settings data. |
 | `ui.settings.makeItYours` | Make it yours |
 | `ui.settings.changesCouldNotBeSavedYourSavedSettingsHaveBeen` | Changes could not be saved. Your saved settings have been restored. |
@@ -936,21 +994,21 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `agentIntegrations.setup` | Set up |
 | `agentIntegrations.connect` | Connect |
 | `agentIntegrations.loading` | Loading integrations… |
-| `agentIntegrations.verifyDescription` | Bloom will mark this connection as verified when it receives an event. |
-| `agentIntegrations.allowHooks` | Allow Bloom’s hooks |
-| `agentIntegrations.reviewHooks` | Review the Bloom hooks in Codex Settings or use /hooks in the CLI. |
+| `agentIntegrations.verifyDescription` | Elisio will mark this connection as verified when it receives an event. |
+| `agentIntegrations.allowHooks` | Allow Elisio’s hooks |
+| `agentIntegrations.reviewHooks` | Review the Elisio hooks in Codex Settings or use /hooks in the CLI. |
 | `agentIntegrations.restartOpenCode` | Restart OpenCode. If you use OpenCode 2’s shared service, stop it with opencode service stop, then reopen OpenCode. |
 | `agentIntegrations.restartDescription` | Restart the agent to load the integration. |
 | `agentIntegrations.openCodex` | Open Codex settings |
 | `agentIntegrations.sendPrompt` | Send a new prompt |
-| `agentIntegrations.watch` | Watch for the activity in Bloom’s notch. |
+| `agentIntegrations.watch` | Watch for the activity in Elisio’s notch. |
 | `agentIntegrations.close` | Close |
 | `agentIntegrations.previewSent` | Preview sent to the notch. It waits until the notch is free and Windows allows notifications. |
 | `agentIntegrations.disconnected` | {{agent}} disconnected. Restart the agent to apply. |
 | `agentIntegrations.setupLabel` | {{agent}} setup |
 | `agentIntegrations.verify` | Verify {{agent}} |
 | `agentIntegrations.restart` | Restart {{agent}} |
-| `agentIntegrations.configurationNote` | Connecting adds Bloom hooks or a plugin to your agent’s user configuration. Existing hooks are preserved. Restart the agent after connecting or disconnecting; Codex also requires hook review. Start a new prompt after setup. “Test notch” checks Bloom’s display only; “Connected” means Bloom has received an event from the agent. Local Windows sessions only. |
+| `agentIntegrations.configurationNote` | Connecting adds Elisio hooks or a plugin to your agent’s user configuration. Existing hooks are preserved. Restart the agent after connecting or disconnecting; Codex also requires hook review. Start a new prompt after setup. “Test notch” checks Elisio’s display only; “Connected” means Elisio has received an event from the agent. Local Windows sessions only. |
 | `agentIntegrations.activityNote` | The activity stays in the notch while your agent works. The logo and status sit on the left, with elapsed time on the right. Click to open your usual notch panel. Completion appears for four seconds. Prompts, responses and tool arguments are never forwarded. Attention alerts leave a badge until dismissed or work resumes. |
 
 ## Agent Activity
@@ -982,6 +1040,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `integrations.agents` | AI agents |
 | `integrations.agentsDescription` | Follow your agents’ progress and get notified when they need you. |
 | `integrations.calendars` | Calendars |
-| `integrations.calendarsDescription` | Bring your schedule into Bloom. |
+| `integrations.calendarsDescription` | Bring your schedule into Elisio. |
 | `integrations.calendarPlanned` | Calendar connections are planned for a future update. |
 | `integrations.planned` | Planned |

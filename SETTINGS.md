@@ -82,6 +82,7 @@ Edit `settings.json` with any text editor while Bloom is running. Changes are ap
 | `bloom-calendar-monday-first` | `"true"` / `"false"` | `"false"` | Start calendar weeks on Monday; Sunday remains the default. Grid padding and notch height follow this setting. |
 | `bloom-notch-command-center-enabled` | `"true"` / `"false"` | `"true"` | Show the Command Center panel in the notch. |
 | `bloom-notch-devices-enabled` | `"true"` / `"false"` | `"false"` | Show the Connected devices panel in the notch. Settings keeps at least one of the panels (calendar, Command Center, System, Connected devices) on; if all are off, the notch shows Command Center. |
+| `bloom-pet-enabled` | `"true"` / `"false"` | `"true"` | Show the mascot: a little chick that hangs from the notch, sits in it when it comes down, follows the cursor with its eyes and reacts to music, timers, the battery and clicks. |
 | `bloom-notch-system-enabled` | `"true"` / `"false"` | `"false"` | Show the System panel (live CPU, memory, storage, network, and GPU). CPU, memory, storage and network status widgets open it. |
 | `bloom-music-mode-enabled`  | `"true"` / `"false"`              | `"true"` | Enable interactive music media widget.                                                                   |
 | `bloom-music-compact-notch` | `"true"` / `"false"`              | `"true"` | Show compact music display (visualizer + artwork) in collapsed notch.                                    |

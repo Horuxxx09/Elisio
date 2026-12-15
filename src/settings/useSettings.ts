@@ -66,6 +66,7 @@ export function useSettings() {
 	const [controlsPanelEnabled, setControlsPanelEnabled] = useState(true);
 	const [devicesPanelEnabled, setDevicesPanelEnabled] = useState(false);
 	const [systemPanelEnabled, setSystemPanelEnabled] = useState(false);
+	const [petEnabled, setPetEnabled] = useState(true);
 	const [timerSoundEnabled, setTimerSoundEnabled] = useState(
 		() => localStorage.getItem("bloom-timer-sound-enabled") !== "false"
 	);
@@ -245,6 +246,7 @@ export function useSettings() {
 			apply(getVal("bloom-notch-command-center-enabled"), setControlsPanelEnabled, readBool);
 			apply(getVal("bloom-notch-devices-enabled"), setDevicesPanelEnabled, readBool);
 			apply(getVal("bloom-notch-system-enabled"), setSystemPanelEnabled, readBool);
+			apply(getVal("bloom-pet-enabled"), setPetEnabled, (v) => v !== "false");
 			apply(getVal("bloom-timer-sound-enabled"), setTimerSoundEnabled, readBool);
 			apply(getVal("bloom-music-mode-enabled"), setMusicModeEnabled, readBool);
 			apply(
@@ -442,6 +444,7 @@ export function useSettings() {
 		"bloom-notch-command-center-enabled": setControlsPanelEnabled,
 		"bloom-notch-devices-enabled": setDevicesPanelEnabled,
 		"bloom-notch-system-enabled": setSystemPanelEnabled,
+		"bloom-pet-enabled": setPetEnabled,
 		"bloom-timer-sound-enabled": setTimerSoundEnabled,
 		"bloom-music-mode-enabled": setMusicModeEnabled,
 		"bloom-notch-remember-panel": setNotchRememberPanel,
@@ -645,6 +648,12 @@ export function useSettings() {
 		if (!next && enabledPanelCount <= 1) return;
 		setSystemPanelEnabled(next);
 		saveSetting("bloom-notch-system-enabled", String(next));
+	};
+
+	const togglePet = () => {
+		const next = !petEnabled;
+		setPetEnabled(next);
+		saveSetting("bloom-pet-enabled", String(next));
 	};
 
 	const toggleTimerSound = () => {
@@ -1117,6 +1126,8 @@ export function useSettings() {
 		toggleDevicesPanel,
 		systemPanelEnabled,
 		toggleSystemPanel,
+		petEnabled,
+		togglePet,
 		enabledPanelCount,
 		timerSoundEnabled,
 		toggleTimerSound,

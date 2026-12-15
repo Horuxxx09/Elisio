@@ -1936,6 +1936,8 @@ const Dock = memo(function Dock() {
 														const isBloomOrSettings =
 															app.name.toLowerCase() === "settings" ||
 															app.name.toLowerCase() === "bloom" ||
+ app.name.toLowerCase() === "elisio" ||
+ app.path.toLowerCase().includes("elisio.exe") ||
 															app.path.toLowerCase().includes("bloom.exe");
 
 														return icon ? (
@@ -2107,6 +2109,8 @@ const Dock = memo(function Dock() {
 												const isBloomOrSettings =
 													app.name.toLowerCase() === "settings" ||
 													app.name.toLowerCase() === "bloom" ||
+ app.name.toLowerCase() === "elisio" ||
+ app.path.toLowerCase().includes("elisio.exe") ||
 													app.path.toLowerCase().includes("bloom.exe");
 												return icon ? (
 													<img

@@ -27,6 +27,7 @@
 			"notch": "Notch",
 			"dock": "Dock",
 			"overlays": "Superposiciones",
+			"wallpaper": "Fondos",
 			"integrations": "Integraciones",
 			"about": "Acerca de"
 		},
@@ -142,6 +143,21 @@
 			"ram": "RAM",
 			"disk": "Disco",
 			"net": "Red"
+		},
+		"wallpaper": {
+			"copy": "Fondos animados que se mueven detrás de los íconos del escritorio.",
+			"group": "Fondo animado",
+			"autostart": "Iniciar con Elisio",
+			"autostartDesc": "Vuelve a poner el último fondo al abrir Elisio.",
+			"volume": "Volumen del sonido",
+			"volumeDesc": "Para los fondos de video. Los fondos de YouTube no tienen sonido.",
+			"fit": "Cómo se ajusta a la pantalla",
+			"fitDesc": "Para videos e imágenes.",
+			"fitFill": "Llenar (recorta los bordes)",
+			"fitFit": "Ajustar (se ve completo)",
+			"fitStretch": "Estirar",
+			"pauseBattery": "Pausar con batería",
+			"pauseBatteryDesc": "Ahorra energía cuando el portátil está desenchufado. También se pausa solo cuando una ventana tapa la pantalla."
 		},
 		"overlays": {
 			"volume": "HUD de volumen",
@@ -287,10 +303,33 @@
 			"controls": "Controles",
 			"system": "Sistema",
 			"devices": "Dispositivos",
+			"wallpapers": "Fondos",
 			"settings": "Ajustes"
 		},
 		"notes": {
 			"placeholder": "Escribe una nota rápida…"
+		},
+		"wallpapers": {
+			"addTitle": "Agregar fondo",
+			"optionFile": "Desde un archivo…",
+			"optionYoutube": "Enlace de YouTube…",
+			"optionLively": "Importar de Lively",
+			"fileFilter": "Videos e imágenes",
+			"youtubePlaceholder": "Pega un enlace de YouTube…",
+			"addYoutube": "Agregar fondo de YouTube",
+			"empty": "Aún no hay fondos",
+			"imported": "Importados {{count}}",
+			"pause": "Pausar el fondo",
+			"resume": "Reanudar el fondo",
+			"turnOff": "Apagar el fondo",
+			"properties": "Ajustes de este fondo",
+			"back": "Volver",
+			"remove": "Quitar de la biblioteca",
+			"removeConfirm": "Toca otra vez para quitar",
+			"noProperties": "Este fondo no tiene ajustes",
+			"connecting": "Conectando…",
+			"converting": "Convirtiendo el video…",
+			"error": "No se pudo reproducir:"
 		},
 		"tasks": {
 			"placeholder": "Nueva tarea…",

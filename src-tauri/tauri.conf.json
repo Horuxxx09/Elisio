@@ -54,6 +54,26 @@
         "center": true
       },
       {
+        "label": "wallpaper",
+        "create": false,
+        "title": "Elisio Wallpaper",
+        "url": "wallpaper.html",
+        "width": 1920,
+        "height": 1080,
+        "decorations": false,
+        "transparent": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "closable": false,
+        "alwaysOnTop": false,
+        "visibleOnAllWorkspaces": false,
+        "focus": false,
+        "skipTaskbar": true,
+        "shadow": false,
+        "visible": false
+      },
+      {
         "label": "overlay",
         "title": "Overlay",
         "url": "overlay.html",
@@ -97,7 +117,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost https://api.open-meteo.com https://geocoding-api.open-meteo.com https://ipapi.co http://ip-api.com https://bloom.sehaz.space https://lrclib.net"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: http://fondo.localhost fondo:; media-src 'self' blob: http://fondo.localhost fondo: https:; frame-src http://fondo.localhost fondo: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost http://fondo.localhost fondo: https://api.open-meteo.com https://geocoding-api.open-meteo.com https://ipapi.co http://ip-api.com https://bloom.sehaz.space https://lrclib.net"
     }
   },
   "bundle": {

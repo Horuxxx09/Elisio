@@ -26,6 +26,7 @@ Elisio es una versión personalizada de **[Bloom](https://github.com/little-syst
 - **Barra de pestañas** en la isla abierta (`src/panels/NotchTabs.tsx`).
 - **Paneles nuevos** (`src/panels/`): buscador de aplicaciones, notas, tareas y portapapeles (30 elementos, texto y hasta 12 imágenes; la parte de imágenes está en `src-tauri/src/clipboard_history.rs`).
 - **Mascota**: un pollito en SVG que cuelga del borde de la pantalla, vive dentro de la isla, sigue el cursor con los ojos y cambia de ánimo (`src/pet/`). Se activa o desactiva en Ajustes > Notch.
+- **Fondos animados** (pestaña «Fondos» de la isla y Ajustes > Fondos): videos, páginas web interactivas, enlaces de YouTube (solo imagen) y fondos importados desde una biblioteca de Lively Wallpaper (copiada una sola vez; Elisio no queda conectado a Lively). Se dibujan con WebView2 detrás de los íconos del escritorio, reciben audio, canción, datos del sistema y ratón con el mismo formato que Lively, y se pausan solos si una ventana tapa la pantalla. Código en `src-tauri/src/wallpaper*.rs` y `src/wallpaper/`. Límites: un solo monitor y sin fondos de Unity/Godot.
 - **Nombre y logo propios**: el producto, las ventanas y el menú de la bandeja se llaman Elisio. El logo es un dibujo original de Julián Trujillo.
 
 Por decisión, los nombres internos no se cambiaron (identificador `com.sehaz.bloom`, claves de ajustes con prefijo `bloom-`, paquete de Cargo), para no romper la compatibilidad con el código de origen y facilitar la integración de futuras versiones.

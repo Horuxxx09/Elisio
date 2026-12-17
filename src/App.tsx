@@ -48,6 +48,8 @@ import type { TabId } from "./panels/NotchTabs";
 import { NotesPanel } from "./panels/NotesPanel";
 import { TasksPanel } from "./panels/TasksPanel";
 import { ClipboardPanel } from "./panels/ClipboardPanel";
+import { WallpaperPanel } from "./panels/WallpaperPanel";
+import { readWallpaperSettings, shouldAutostart, WALLPAPER_KEYS } from "./settings/wallpaperSettings";
 import { SearchPanel } from "./panels/SearchPanel";
 import { startClipboardWatcher } from "./panels/clipboardHistory";
 import { PetChick } from "./pet/PetChick";
@@ -102,7 +104,8 @@ type NotchPanel =
 	| "search"
 	| "notes"
 	| "tasks"
-	| "clipboard";
+	| "clipboard"
+	| "wallpapers";
 const NOTCH_PANELS: readonly NotchPanel[] = [
 	"calendar",
 	"command-center",
@@ -111,10 +114,11 @@ const NOTCH_PANELS: readonly NotchPanel[] = [
 	"search",
 	"notes",
 	"tasks",
-	"clipboard"
+	"clipboard",
+	"wallpapers"
 ];
 // Panels that are always available (no setting turns them off).
-const BUILTIN_PANELS: readonly NotchPanel[] = ["search", "notes", "tasks", "clipboard"];
+const BUILTIN_PANELS: readonly NotchPanel[] = ["search", "notes", "tasks", "clipboard", "wallpapers"];
 const asNotchPanel = (value: unknown): NotchPanel | null =>
 	NOTCH_PANELS.includes(value as NotchPanel) ? (value as NotchPanel) : null;
 
@@ -496,6 +500,7 @@ type BloomMode =
 	| "notes"
 	| "tasks"
 	| "clipboard"
+	| "wallpapers"
 	| "device";
 
 // A device that just connected or disconnected, shown briefly in the pill.
@@ -976,6 +981,28 @@ function App() {
 	const systemSyncQueue = useRef<Promise<void>>(Promise.resolve());
 	const appliedDock = useRef<{ enabled: boolean; mode: string } | null>(null);
 	const appliedNotchMode = useRef<string | null>(null);
+
+	// Animated wallpaper: bring back the last one once, when the main window is ready.
+	const wallpaperAutostarted = useRef(false);
+	useEffect(() => {
+		if (windowLabel !== "main" || !isReady || wallpaperAutostarted.current) return;
+		wallpaperAutostarted.current = true;
+		void (async () => {
+			try {
+				const settings = readWallpaperSettings();
+				await invoke("wallpaper_set_options", { pauseOnBattery: settings.pauseOnBattery });
+				const entries = await invoke<{ id: string }[]>("wallpaper_list");
+				const id = shouldAutostart(
+					localStorage.getItem(WALLPAPER_KEYS.autostart),
+					localStorage.getItem(WALLPAPER_KEYS.current),
+					(candidate) => entries.some((entry) => entry.id === candidate)
+				);
+				if (id) await invoke("wallpaper_start", { id, fit: settings.fit, volume: settings.volume });
+			} catch (error) {
+				console.error("Wallpaper autostart failed:", error);
+			}
+		})();
+	}, [windowLabel, isReady]);
 
 	const isAnyInteraction = isHovered || isNotchHovered || isEdgeHovered;
 	const onboardingReveal = useOnboardingReveal("island");
@@ -3321,6 +3348,7 @@ function App() {
 		if (bloomMode === "notes") return 170;
 		if (bloomMode === "tasks") return 210;
 		if (bloomMode === "clipboard") return 210;
+		if (bloomMode === "wallpapers") return 250;
 		if (bloomMode === "devices") {
 			return devicesPanelHeight;
 		}
@@ -3339,7 +3367,7 @@ function App() {
 	const showTabs = isOpen && (isMusicMode || asNotchPanel(bloomMode) !== null);
 	const tabList: TabId[] = [
 		...(mediaInfo.has_media && settingsMusicModeEnabled ? (["music"] as TabId[]) : []),
-		...(["search", "notes", "tasks", "clipboard", "calendar", "command-center", "system", "devices"] as TabId[]).filter(
+		...(["search", "notes", "tasks", "clipboard", "wallpapers", "calendar", "command-center", "system", "devices"] as TabId[]).filter(
 			(id) => panelAvailable(id as NotchPanel)
 		),
 		"settings"
@@ -4221,12 +4249,13 @@ function App() {
 									)}
 								</AnimatePresence>
 
-								{/* Built-in panels: search, notes, tasks, clipboard */}
+								{/* Built-in panels: search, notes, tasks, clipboard, wallpapers */}
 								<AnimatePresence>
 									{(bloomMode === "search" ||
 										bloomMode === "notes" ||
 										bloomMode === "tasks" ||
-										bloomMode === "clipboard") && (
+										bloomMode === "clipboard" ||
+										bloomMode === "wallpapers") && (
 										<motion.div
 											key={`${bloomMode}-view`}
 											style={{ width: "100%", flex: 1, minHeight: 0 }}
@@ -4239,6 +4268,7 @@ function App() {
 											{bloomMode === "notes" && <NotesPanel />}
 											{bloomMode === "tasks" && <TasksPanel />}
 											{bloomMode === "clipboard" && <ClipboardPanel />}
+											{bloomMode === "wallpapers" && <WallpaperPanel />}
 										</motion.div>
 									)}
 								</AnimatePresence>

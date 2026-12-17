@@ -27,6 +27,7 @@
 			"notch": "Notch",
 			"dock": "Dock",
 			"overlays": "Overlays",
+			"wallpaper": "Wallpaper",
 			"integrations": "Integrations",
 			"about": "About"
 		},
@@ -144,6 +145,21 @@
 			"ram": "RAM",
 			"disk": "Disk",
 			"net": "Net"
+		},
+		"wallpaper": {
+			"copy": "Animated wallpapers that play behind your desktop icons.",
+			"group": "Animated wallpaper",
+			"autostart": "Start with Elisio",
+			"autostartDesc": "Bring back the last wallpaper when Elisio opens.",
+			"volume": "Sound volume",
+			"volumeDesc": "For video wallpapers. YouTube wallpapers have no sound.",
+			"fit": "How it fits the screen",
+			"fitDesc": "For videos and images.",
+			"fitFill": "Fill (crop the edges)",
+			"fitFit": "Fit (show it all)",
+			"fitStretch": "Stretch",
+			"pauseBattery": "Pause on battery",
+			"pauseBatteryDesc": "Saves power when the laptop is unplugged. It also pauses by itself when a window covers the screen."
 		},
 		"overlays": {
 			"volume": "Volume HUD",
@@ -315,10 +331,33 @@
 			"controls": "Controls",
 			"system": "System",
 			"devices": "Devices",
+			"wallpapers": "Wallpapers",
 			"settings": "Settings"
 		},
 		"notes": {
 			"placeholder": "Write a quick note…"
+		},
+		"wallpapers": {
+			"addTitle": "Add wallpaper",
+			"optionFile": "From a file…",
+			"optionYoutube": "YouTube link…",
+			"optionLively": "Import from Lively",
+			"fileFilter": "Videos and images",
+			"youtubePlaceholder": "Paste a YouTube link…",
+			"addYoutube": "Add YouTube wallpaper",
+			"empty": "No wallpapers yet",
+			"imported": "Imported {{count}}",
+			"pause": "Pause wallpaper",
+			"resume": "Resume wallpaper",
+			"turnOff": "Turn off wallpaper",
+			"properties": "Settings for this wallpaper",
+			"back": "Back",
+			"remove": "Remove from library",
+			"removeConfirm": "Click again to remove",
+			"noProperties": "This wallpaper has no settings",
+			"connecting": "Connecting…",
+			"converting": "Converting video…",
+			"error": "Could not play:"
 		},
 		"tasks": {
 			"placeholder": "New task…",

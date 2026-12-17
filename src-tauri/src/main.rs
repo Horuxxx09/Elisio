@@ -18,9 +18,21 @@ mod shelf_preview;
 mod state;
 mod system;
 mod tray;
+#[cfg(test)]
+mod test_support;
 mod types;
 mod updater;
 mod usb;
+mod wallpaper;
+mod wallpaper_attach;
+mod wallpaper_codec;
+mod wallpaper_feed;
+mod wallpaper_input;
+mod wallpaper_library;
+mod wallpaper_pause;
+mod wallpaper_protocol;
+mod wallpaper_youtube;
+mod wallpaper_properties;
 mod utils;
 mod wifi;
 mod window_region;
@@ -119,6 +131,7 @@ fn main() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![]),
         ))
+        .register_uri_scheme_protocol("fondo", |_ctx, request| wallpaper_protocol::serve(request))
         .invoke_handler(tauri::generate_handler![
             agent_alerts::agent_alert_status,
             agent_alerts::configure_agent_alert,
@@ -245,6 +258,19 @@ fn main() {
             bluetooth::bluetooth_pairing_respond,
             bluetooth::bluetooth_unpair,
             bluetooth::bluetooth_refresh_buds,
+            wallpaper::wallpaper_start,
+            wallpaper::wallpaper_stop,
+            wallpaper::wallpaper_set_paused,
+            wallpaper::wallpaper_set_options,
+            wallpaper::wallpaper_status,
+            wallpaper_library::wallpaper_has_lively,
+            wallpaper_library::wallpaper_list,
+            wallpaper_library::wallpaper_import_lively,
+            wallpaper_library::wallpaper_add_file,
+            wallpaper_library::wallpaper_add_youtube,
+            wallpaper_library::wallpaper_remove,
+            wallpaper_properties::wallpaper_properties,
+            wallpaper_properties::wallpaper_set_property,
             usb::usb_list_devices,
             jack::jack_list_devices
         ])
@@ -503,8 +529,9 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
-    app.run(|_, event| {
+    app.run(|handle, event| {
         if let tauri::RunEvent::Exit = event {
+            wallpaper_attach::shutdown(handle);
             diagnostics::record("exit", "restoring native taskbar");
             set_taskbar_visibility(true, true);
             NATIVE_TASKBAR_HIDDEN.store(false, Ordering::Relaxed);

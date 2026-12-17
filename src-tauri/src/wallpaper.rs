@@ -29,7 +29,12 @@ pub fn normalize_fit(fit: &str) -> &'static str {
 }
 
 /// What the wallpaper page fetches from `/__plan`.
-pub fn plan_json(entry: Option<&WallpaperEntry>, fit: &str, volume: u8, stream_url: Option<&str>) -> Value {
+pub fn plan_json(
+    entry: Option<&WallpaperEntry>,
+    fit: &str,
+    volume: u8,
+    stream_url: Option<&str>,
+) -> Value {
     json!({
         "entry": entry,
         "fit": normalize_fit(fit),
@@ -73,14 +78,26 @@ fn status_of(rt: &Runtime) -> WallpaperStatus {
     WallpaperStatus {
         current: rt.current.as_ref().map(|e| e.id.clone()),
         paused: rt.paused,
-        state: if rt.state.is_empty() { "idle".into() } else { rt.state.clone() },
+        state: if rt.state.is_empty() {
+            "idle".into()
+        } else {
+            rt.state.clone()
+        },
         message: rt.message.clone(),
     }
 }
 
 fn publish_plan(rt: &Runtime) {
     let fit = if rt.fit.is_empty() { "fill" } else { &rt.fit };
-    crate::wallpaper_protocol::set_plan(plan_json(rt.current.as_ref(), fit, rt.volume, rt.stream_url.as_deref()).to_string());
+    crate::wallpaper_protocol::set_plan(
+        plan_json(
+            rt.current.as_ref(),
+            fit,
+            rt.volume,
+            rt.stream_url.as_deref(),
+        )
+        .to_string(),
+    );
 }
 
 /// True while the page is paused for any reason (feeds stop sending then).
@@ -111,9 +128,11 @@ fn pause_message(paused: bool, freeze: bool) -> Value {
 fn capture_frozen_frame(app: &AppHandle) -> bool {
     use webview2_com::CapturePreviewCompletedHandler;
     use webview2_com::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG;
-    use windows::Win32::System::Com::{IStream, STREAM_SEEK_SET, STATFLAG_NONAME, STATSTG};
+    use windows::Win32::System::Com::{IStream, STATFLAG_NONAME, STATSTG, STREAM_SEEK_SET};
     crate::wallpaper_protocol::set_freeze(None);
-    let Some(window) = app.get_webview_window(&crate::wallpaper_attach::current_label()) else { return false };
+    let Some(window) = app.get_webview_window(&crate::wallpaper_attach::current_label()) else {
+        return false;
+    };
     let (sender, receiver) = std::sync::mpsc::channel::<Option<Vec<u8>>>();
     let asked = window.with_webview(move |webview| unsafe {
         let failed = sender.clone();
@@ -131,14 +150,21 @@ fn capture_frozen_frame(app: &AppHandle) -> bool {
                     reader.Seek(0, STREAM_SEEK_SET, None).ok()?;
                     let mut buffer = vec![0u8; len];
                     let mut read = 0u32;
-                    reader.Read(buffer.as_mut_ptr() as *mut _, len as u32, Some(&mut read)).ok().ok()?;
+                    reader
+                        .Read(buffer.as_mut_ptr() as *mut _, len as u32, Some(&mut read))
+                        .ok()
+                        .ok()?;
                     buffer.truncate(read as usize);
                     (!buffer.is_empty()).then_some(buffer)
                 })();
                 let _ = sender.send(bytes);
                 Ok(())
             }));
-            core.CapturePreview(COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, &stream, &handler)
+            core.CapturePreview(
+                COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG,
+                &stream,
+                &handler,
+            )
         })();
         if started.is_err() {
             let _ = failed.send(None);
@@ -193,14 +219,17 @@ pub fn apply_pause(app: &AppHandle, paused: bool) {
         rt.effective_paused = paused;
         rt.current.as_ref().map(|e| e.kind)
     };
-    let freeze = paused && kind.map(needs_freeze_frame).unwrap_or(false) && capture_frozen_frame(app);
+    let freeze =
+        paused && kind.map(needs_freeze_frame).unwrap_or(false) && capture_frozen_frame(app);
     push(app, &pause_message(paused, freeze));
 }
 
 /// Sends a message to the page in the wallpaper window (see `wallpaper-main.ts`).
 pub fn push(app: &AppHandle, message: &Value) {
     if let Some(window) = app.get_webview_window(&crate::wallpaper_attach::current_label()) {
-        let _ = window.eval(format!("window.__elisio&&window.__elisio.deliver({message})"));
+        let _ = window.eval(format!(
+            "window.__elisio&&window.__elisio.deliver({message})"
+        ));
     }
 }
 
@@ -215,7 +244,12 @@ fn push_all_properties(app: &AppHandle, id: &str) {
 
 /// Called by `wallpaper_set_property`: tell the page if that wallpaper is the one on.
 pub fn push_property(app: &AppHandle, id: &str, name: &str, value: &Value) {
-    if runtime().current.as_ref().map(|e| e.id == id).unwrap_or(false) {
+    if runtime()
+        .current
+        .as_ref()
+        .map(|e| e.id == id)
+        .unwrap_or(false)
+    {
         push(app, &json!({ "t": "prop", "name": name, "value": value }));
     }
 }
@@ -239,14 +273,16 @@ fn on_report(kind: ReportKind) {
     }
 }
 
-
 /// Bumped on every start and stop; a YouTube thread from an older generation ends.
 static YT_GENERATION: AtomicU32 = AtomicU32::new(0);
 /// Set when the page reports that the stream stopped working.
 static YT_WAKE: AtomicBool = AtomicBool::new(false);
 
 fn now_secs() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 /// Seconds still to wait before another yt-dlp call, given the seconds since the last one:
@@ -275,41 +311,44 @@ fn keep_youtube_stream(app: AppHandle, entry: WallpaperEntry) {
     std::thread::spawn(move || {
         let mut last_call: Option<std::time::Instant> = None;
         loop {
-        if let Some(at) = last_call {
-            let wait = respacing_secs(at.elapsed().as_secs());
-            if wait > 0 && !wait_or_sleep(generation, wait) {
+            if let Some(at) = last_call {
+                let wait = respacing_secs(at.elapsed().as_secs());
+                if wait > 0 && !wait_or_sleep(generation, wait) {
+                    return;
+                }
+            }
+            last_call = Some(std::time::Instant::now());
+            let delay = match crate::wallpaper_youtube::resolve(&entry.file_name) {
+                Ok(stream) => {
+                    if YT_GENERATION.load(Ordering::SeqCst) != generation {
+                        return;
+                    }
+                    let delay = crate::wallpaper_youtube::refresh_delay_secs(
+                        crate::wallpaper_youtube::stream_expiry(&stream),
+                        now_secs(),
+                    );
+                    {
+                        let mut rt = runtime();
+                        rt.stream_url = Some(stream);
+                        rt.state = "ok".into();
+                        rt.message = None;
+                        publish_plan(&rt);
+                    }
+                    push(&app, &json!({ "t": "reload" }));
+                    delay
+                }
+                Err(error) => {
+                    if YT_GENERATION.load(Ordering::SeqCst) != generation {
+                        return;
+                    }
+                    // Keep the last picture; try again in a minute.
+                    set_state("error", Some(error));
+                    60
+                }
+            };
+            if !wait_or_wake(generation, delay) {
                 return;
             }
-        }
-        last_call = Some(std::time::Instant::now());
-        let delay = match crate::wallpaper_youtube::resolve(&entry.file_name) {
-            Ok(stream) => {
-                if YT_GENERATION.load(Ordering::SeqCst) != generation {
-                    return;
-                }
-                let delay = crate::wallpaper_youtube::refresh_delay_secs(crate::wallpaper_youtube::stream_expiry(&stream), now_secs());
-                {
-                    let mut rt = runtime();
-                    rt.stream_url = Some(stream);
-                    rt.state = "ok".into();
-                    rt.message = None;
-                    publish_plan(&rt);
-                }
-                push(&app, &json!({ "t": "reload" }));
-                delay
-            }
-            Err(error) => {
-                if YT_GENERATION.load(Ordering::SeqCst) != generation {
-                    return;
-                }
-                // Keep the last picture; try again in a minute.
-                set_state("error", Some(error));
-                60
-            }
-        };
-        if !wait_or_wake(generation, delay) {
-            return;
-        }
         }
     });
 }
@@ -335,7 +374,13 @@ fn set_state(state: &str, message: Option<String>) {
 
 /// The page could not decode the current local video: convert it to H.264, then reload.
 fn begin_conversion(app: &AppHandle) {
-    let Some(entry) = runtime().current.clone().filter(|e| e.kind == WallpaperKind::Video) else { return };
+    let Some(entry) = runtime()
+        .current
+        .clone()
+        .filter(|e| e.kind == WallpaperKind::Video)
+    else {
+        return;
+    };
     if CONVERTING.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -343,14 +388,21 @@ fn begin_conversion(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         let dir = crate::wallpaper_library::library_dir().join(&entry.id);
-        let result = crate::wallpaper_codec::convert_in_place(&dir, &mut |p| set_state("converting", Some(format!("{p} %"))));
+        let result = crate::wallpaper_codec::convert_in_place(&dir, &mut |p| {
+            set_state("converting", Some(format!("{p} %")))
+        });
         CONVERTING.store(false, Ordering::SeqCst);
         match result {
             Ok(_) => {
-                let updated = crate::wallpaper_library::list(&crate::wallpaper_library::library_dir())
-                    .into_iter()
-                    .find(|e| e.id == entry.id);
-                let still_current = runtime().current.as_ref().map(|e| e.id == entry.id).unwrap_or(false);
+                let updated =
+                    crate::wallpaper_library::list(&crate::wallpaper_library::library_dir())
+                        .into_iter()
+                        .find(|e| e.id == entry.id);
+                let still_current = runtime()
+                    .current
+                    .as_ref()
+                    .map(|e| e.id == entry.id)
+                    .unwrap_or(false);
                 if let (Some(updated), true) = (updated, still_current) {
                     let mut rt = runtime();
                     rt.current = Some(updated);
@@ -384,7 +436,12 @@ fn reset_for_stop(rt: &mut Runtime) {
     rt.stream_url = None;
 }
 
-pub fn start(app: &AppHandle, id: &str, fit: Option<String>, volume: Option<u8>) -> Result<WallpaperStatus, String> {
+pub fn start(
+    app: &AppHandle,
+    id: &str,
+    fit: Option<String>,
+    volume: Option<u8>,
+) -> Result<WallpaperStatus, String> {
     let entry = crate::wallpaper_library::list(&crate::wallpaper_library::library_dir())
         .into_iter()
         .find(|e| e.id == id)
@@ -446,7 +503,12 @@ pub fn stop(app: &AppHandle) {
 }
 
 #[tauri::command]
-pub async fn wallpaper_start(app: AppHandle, id: String, fit: Option<String>, volume: Option<u8>) -> Result<WallpaperStatus, String> {
+pub async fn wallpaper_start(
+    app: AppHandle,
+    id: String,
+    fit: Option<String>,
+    volume: Option<u8>,
+) -> Result<WallpaperStatus, String> {
     start(&app, &id, fit, volume)
 }
 
@@ -463,7 +525,12 @@ pub async fn wallpaper_set_paused(app: AppHandle, paused: bool) -> WallpaperStat
 }
 
 #[tauri::command]
-pub async fn wallpaper_set_options(app: AppHandle, fit: Option<String>, volume: Option<u8>, pause_on_battery: Option<bool>) {
+pub async fn wallpaper_set_options(
+    app: AppHandle,
+    fit: Option<String>,
+    volume: Option<u8>,
+    pause_on_battery: Option<bool>,
+) {
     let mut rt = runtime();
     if let Some(flag) = pause_on_battery {
         rt.pause_on_battery = flag;
@@ -525,16 +592,31 @@ mod tests {
     fn only_pages_and_gifs_need_a_frozen_picture_because_a_video_keeps_its_last_frame() {
         assert!(needs_freeze_frame(WallpaperKind::Web));
         assert!(needs_freeze_frame(WallpaperKind::Gif));
-        for kind in [WallpaperKind::Video, WallpaperKind::Youtube, WallpaperKind::Picture, WallpaperKind::Unsupported] {
+        for kind in [
+            WallpaperKind::Video,
+            WallpaperKind::Youtube,
+            WallpaperKind::Picture,
+            WallpaperKind::Unsupported,
+        ] {
             assert!(!needs_freeze_frame(kind), "{kind:?}");
         }
     }
 
     #[test]
     fn the_pause_message_says_whether_a_frozen_picture_is_ready() {
-        assert_eq!(pause_message(true, true), json!({ "t": "pause", "paused": true, "freeze": true }));
-        assert_eq!(pause_message(true, false), json!({ "t": "pause", "paused": true, "freeze": false }));
-        assert_eq!(pause_message(false, true), json!({ "t": "pause", "paused": false, "freeze": false }), "resuming never freezes");
+        assert_eq!(
+            pause_message(true, true),
+            json!({ "t": "pause", "paused": true, "freeze": true })
+        );
+        assert_eq!(
+            pause_message(true, false),
+            json!({ "t": "pause", "paused": true, "freeze": false })
+        );
+        assert_eq!(
+            pause_message(false, true),
+            json!({ "t": "pause", "paused": false, "freeze": false }),
+            "resuming never freezes"
+        );
     }
 
     #[test]

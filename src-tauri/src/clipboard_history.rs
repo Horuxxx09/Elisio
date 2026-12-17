@@ -79,7 +79,12 @@ pub fn clipboard_capture_image(app: AppHandle) -> Result<Option<ClipboardImage>,
 
     let mut png = Vec::new();
     PngEncoder::new_with_quality(&mut png, CompressionType::Fast, FilterType::Adaptive)
-        .write_image(rgba.as_raw(), width, height, image::ExtendedColorType::Rgba8)
+        .write_image(
+            rgba.as_raw(),
+            width,
+            height,
+            image::ExtendedColorType::Rgba8,
+        )
         .map_err(|e| e.to_string())?;
     std::fs::write(image_path(&app, &id)?, &png).map_err(|e| e.to_string())?;
 

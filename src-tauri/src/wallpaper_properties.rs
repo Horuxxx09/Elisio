@@ -9,11 +9,21 @@ use std::path::{Path, PathBuf};
 #[derive(Serialize, Clone, PartialEq, Debug)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum PropKind {
-    Slider { min: f64, max: f64, step: f64 },
+    Slider {
+        min: f64,
+        max: f64,
+        step: f64,
+    },
     Checkbox,
     Color,
-    Dropdown { items: Vec<String> },
-    FolderDropdown { folder: String, filter: String, items: Vec<String> },
+    Dropdown {
+        items: Vec<String>,
+    },
+    FolderDropdown {
+        folder: String,
+        filter: String,
+        items: Vec<String>,
+    },
     Textbox,
     Label,
 }
@@ -93,46 +103,88 @@ pub fn strip_json_extras(json: &str) -> String {
 }
 
 fn hex_colour(value: &Value) -> String {
-    let Some(text) = value.as_str() else { return "#000000".into() };
+    let Some(text) = value.as_str() else {
+        return "#000000".into();
+    };
     if text.starts_with('#') {
         return text.to_lowercase();
     }
-    let parts: Vec<f64> = text.split_whitespace().filter_map(|p| p.parse().ok()).collect();
+    let parts: Vec<f64> = text
+        .split_whitespace()
+        .filter_map(|p| p.parse().ok())
+        .collect();
     if parts.len() >= 3 {
         let byte = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-        return format!("#{:02x}{:02x}{:02x}", byte(parts[0]), byte(parts[1]), byte(parts[2]));
+        return format!(
+            "#{:02x}{:02x}{:02x}",
+            byte(parts[0]),
+            byte(parts[1]),
+            byte(parts[2])
+        );
     }
     "#000000".into()
 }
 
 fn string_list(value: Option<&Value>) -> Vec<String> {
-    value.and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|i| i.as_str().map(String::from)).collect()).unwrap_or_default()
+    value
+        .and_then(|v| v.as_array())
+        .map(|a| {
+            a.iter()
+                .filter_map(|i| i.as_str().map(String::from))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 pub fn parse_properties(json: &str) -> Result<Vec<Property>, String> {
-    let value: Value = serde_json::from_str(&strip_json_extras(json.trim_start_matches('\u{feff}')))
-        .map_err(|e| format!("LivelyProperties.json: {e}"))?;
-    let object = value.as_object().ok_or("LivelyProperties.json: expected an object")?;
+    let value: Value =
+        serde_json::from_str(&strip_json_extras(json.trim_start_matches('\u{feff}')))
+            .map_err(|e| format!("LivelyProperties.json: {e}"))?;
+    let object = value
+        .as_object()
+        .ok_or("LivelyProperties.json: expected an object")?;
     let mut props = Vec::new();
     for (name, v) in object {
-        let number = |key: &str, default: f64| v.get(key).and_then(|n| n.as_f64()).unwrap_or(default);
-        let text = v.get("text").and_then(|t| t.as_str()).unwrap_or("").to_string();
+        let number =
+            |key: &str, default: f64| v.get(key).and_then(|n| n.as_f64()).unwrap_or(default);
+        let text = v
+            .get("text")
+            .and_then(|t| t.as_str())
+            .unwrap_or("")
+            .to_string();
         let raw = v.get("value").cloned().unwrap_or(Value::Null);
         let (kind, value) = match v.get("type").and_then(|t| t.as_str()) {
             Some("slider") => {
                 let (min, max) = (number("min", 0.0), number("max", 100.0));
-                (PropKind::Slider { min, max, step: number("step", 1.0) }, if raw.is_number() { raw } else { json!(min) })
+                (
+                    PropKind::Slider {
+                        min,
+                        max,
+                        step: number("step", 1.0),
+                    },
+                    if raw.is_number() { raw } else { json!(min) },
+                )
             }
             Some("checkbox") => (PropKind::Checkbox, json!(raw.as_bool().unwrap_or(false))),
             Some("color") => (PropKind::Color, json!(hex_colour(&raw))),
             Some("dropdown") => (
-                PropKind::Dropdown { items: string_list(v.get("items")) },
+                PropKind::Dropdown {
+                    items: string_list(v.get("items")),
+                },
                 json!(raw.as_i64().unwrap_or(0)),
             ),
             Some("folderDropdown") => (
                 PropKind::FolderDropdown {
-                    folder: v.get("folder").and_then(|f| f.as_str()).unwrap_or("").to_string(),
-                    filter: v.get("filter").and_then(|f| f.as_str()).unwrap_or("*.*").to_string(),
+                    folder: v
+                        .get("folder")
+                        .and_then(|f| f.as_str())
+                        .unwrap_or("")
+                        .to_string(),
+                    filter: v
+                        .get("filter")
+                        .and_then(|f| f.as_str())
+                        .unwrap_or("*.*")
+                        .to_string(),
                     items: vec![],
                 },
                 json!(raw.as_str().unwrap_or("")),
@@ -141,7 +193,12 @@ pub fn parse_properties(json: &str) -> Result<Vec<Property>, String> {
             Some("label") => (PropKind::Label, json!(raw.as_str().unwrap_or(""))),
             _ => continue,
         };
-        props.push(Property { name: name.clone(), kind, text, value });
+        props.push(Property {
+            name: name.clone(),
+            kind,
+            text,
+            value,
+        });
     }
     Ok(props)
 }
@@ -178,7 +235,11 @@ pub fn page_value(p: &Property, value: &Value) -> Value {
     match (&p.kind, value.as_str()) {
         (PropKind::FolderDropdown { folder, .. }, Some(file)) if !file.is_empty() => {
             let folder = folder.trim_matches(|c| c == '/' || c == '\\');
-            if folder.is_empty() { json!(file) } else { json!(format!("{folder}/{file}")) }
+            if folder.is_empty() {
+                json!(file)
+            } else {
+                json!(format!("{folder}/{file}"))
+            }
         }
         _ => value.clone(),
     }
@@ -187,19 +248,38 @@ pub fn page_value(p: &Property, value: &Value) -> Value {
 /// Fills the file list of folder dropdowns from `wallpaper_dir/<folder>`.
 pub fn fill_folder_items(props: &mut [Property], wallpaper_dir: &Path) {
     for prop in props {
-        let PropKind::FolderDropdown { folder, filter, items } = &mut prop.kind else { continue };
+        let PropKind::FolderDropdown {
+            folder,
+            filter,
+            items,
+        } = &mut prop.kind
+        else {
+            continue;
+        };
         let relative = Path::new(folder.as_str());
-        if relative.components().any(|c| !matches!(c, std::path::Component::Normal(_))) {
+        if relative
+            .components()
+            .any(|c| !matches!(c, std::path::Component::Normal(_)))
+        {
             continue;
         }
-        let extensions: Vec<String> = filter.split('|').map(|f| f.trim().trim_start_matches("*.").to_lowercase()).collect();
-        let Ok(read) = std::fs::read_dir(wallpaper_dir.join(relative)) else { continue };
+        let extensions: Vec<String> = filter
+            .split('|')
+            .map(|f| f.trim().trim_start_matches("*.").to_lowercase())
+            .collect();
+        let Ok(read) = std::fs::read_dir(wallpaper_dir.join(relative)) else {
+            continue;
+        };
         let mut found: Vec<String> = read
             .flatten()
             .filter(|e| e.path().is_file())
             .filter_map(|e| e.file_name().into_string().ok())
             .filter(|name| {
-                let ext = Path::new(name).extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+                let ext = Path::new(name)
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .unwrap_or("")
+                    .to_lowercase();
                 extensions.iter().any(|f| f == "*" || *f == ext)
             })
             .collect();
@@ -230,12 +310,17 @@ pub fn save_value_in(dir: &Path, id: &str, name: &str, value: Value) -> Result<(
     let mut saved = load_saved_in(dir, id);
     saved.insert(name.to_string(), value);
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    std::fs::write(dir.join(format!("{id}.json")), serde_json::to_string_pretty(&saved).map_err(|e| e.to_string())?)
-        .map_err(|e| e.to_string())
+    std::fs::write(
+        dir.join(format!("{id}.json")),
+        serde_json::to_string_pretty(&saved).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())
 }
 
 pub fn values_dir() -> PathBuf {
-    PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("Elisio").join("fondos-valores")
+    PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default())
+        .join("Elisio")
+        .join("fondos-valores")
 }
 
 /// The wallpaper's properties with the user's saved values applied.
@@ -244,7 +329,9 @@ pub fn properties_for(id: &str) -> Result<Vec<Property>, String> {
         return Err("Bad wallpaper id".into());
     }
     let folder = crate::wallpaper_library::library_dir().join(id);
-    let Ok(json) = std::fs::read_to_string(folder.join("LivelyProperties.json")) else { return Ok(Vec::new()) };
+    let Ok(json) = std::fs::read_to_string(folder.join("LivelyProperties.json")) else {
+        return Ok(Vec::new());
+    };
     let mut props = parse_properties(&json)?;
     merge_values(&mut props, &load_saved_in(&values_dir(), id));
     fill_folder_items(&mut props, &folder);
@@ -257,11 +344,21 @@ pub async fn wallpaper_properties(id: String) -> Result<Vec<Property>, String> {
 }
 
 #[tauri::command]
-pub async fn wallpaper_set_property(app: tauri::AppHandle, id: String, name: String, value: Value) -> Result<(), String> {
+pub async fn wallpaper_set_property(
+    app: tauri::AppHandle,
+    id: String,
+    name: String,
+    value: Value,
+) -> Result<(), String> {
     save_value_in(&values_dir(), &id, &name, value.clone())?;
     let page = properties_for(&id)
         .ok()
-        .and_then(|props| props.iter().find(|p| p.name == name).map(|p| page_value(p, &value)))
+        .and_then(|props| {
+            props
+                .iter()
+                .find(|p| p.name == name)
+                .map(|p| page_value(p, &value))
+        })
         .unwrap_or(value);
     crate::wallpaper::push_property(&app, &id, &name, &page);
     Ok(())
@@ -302,18 +399,47 @@ mod tests {
     #[test]
     fn parse_keeps_the_file_order_and_skips_unknown_types() {
         let props = parse_properties(SAMPLE).unwrap();
-        assert_eq!(names(&props), ["zeta", "alpha", "check", "quality", "lbl", "img", "txt"]);
-        assert_eq!(props[0].kind, PropKind::Slider { min: 0.0, max: 10.0, step: 0.5 });
+        assert_eq!(
+            names(&props),
+            ["zeta", "alpha", "check", "quality", "lbl", "img", "txt"]
+        );
+        assert_eq!(
+            props[0].kind,
+            PropKind::Slider {
+                min: 0.0,
+                max: 10.0,
+                step: 0.5
+            }
+        );
         assert_eq!(props[1].value, json!("#ff0000"));
-        assert_eq!(props[3].kind, PropKind::Dropdown { items: vec!["High".into(), "Medium".into(), "Low".into()] });
+        assert_eq!(
+            props[3].kind,
+            PropKind::Dropdown {
+                items: vec!["High".into(), "Medium".into(), "Low".into()]
+            }
+        );
         assert_eq!(props[4].kind, PropKind::Label);
-        assert_eq!(props[5].kind, PropKind::FolderDropdown { folder: "wallpapers".into(), filter: "*.jpg|*.png".into(), items: vec![] });
+        assert_eq!(
+            props[5].kind,
+            PropKind::FolderDropdown {
+                folder: "wallpapers".into(),
+                filter: "*.jpg|*.png".into(),
+                items: vec![]
+            }
+        );
     }
 
     #[test]
     fn a_slider_without_step_steps_by_one_and_hex_colours_are_lowercased() {
         let props = parse_properties(r##"{"s":{"type":"slider","min":0,"max":1000,"tick":1001,"value":50},"c":{"type":"color","value":"#0E0E0E"}}"##).unwrap();
-        assert_eq!(props[0].kind, PropKind::Slider { min: 0.0, max: 1000.0, step: 1.0 });
+        assert_eq!(
+            props[0].kind,
+            PropKind::Slider {
+                min: 0.0,
+                max: 1000.0,
+                step: 1.0
+            }
+        );
         assert_eq!(props[1].value, json!("#0e0e0e"));
     }
 
@@ -330,7 +456,8 @@ mod tests {
         let saved: Map<String, Value> = serde_json::from_value(json!({
             "zeta": 7.5, "check": false, "quality": 2, "alpha": "#00ff00", "txt": "adiós",
             "nadie": 1, "img": 5
-        })).unwrap();
+        }))
+        .unwrap();
         merge_values(&mut props, &saved);
         let get = |n: &str| props.iter().find(|p| p.name == n).unwrap().value.clone();
         assert_eq!(get("zeta"), json!(7.5));
@@ -338,7 +465,11 @@ mod tests {
         assert_eq!(get("quality"), json!(2));
         assert_eq!(get("alpha"), json!("#00ff00"));
         assert_eq!(get("txt"), json!("adiós"));
-        assert_eq!(get("img"), json!("a.jpg"), "a number cannot replace a file name");
+        assert_eq!(
+            get("img"),
+            json!("a.jpg"),
+            "a number cannot replace a file name"
+        );
     }
 
     #[test]
@@ -348,7 +479,10 @@ mod tests {
         assert_eq!(arg("quality"), Some(("quality".to_string(), json!(1))));
         assert_eq!(arg("alpha"), Some(("alpha".to_string(), json!("#ff0000"))));
         assert_eq!(arg("check"), Some(("check".to_string(), json!(true))));
-        assert_eq!(arg("img"), Some(("img".to_string(), json!("wallpapers/a.jpg"))));
+        assert_eq!(
+            arg("img"),
+            Some(("img".to_string(), json!("wallpapers/a.jpg")))
+        );
         assert_eq!(arg("lbl"), None);
     }
 
@@ -356,7 +490,10 @@ mod tests {
     fn a_folder_dropdown_reaches_the_page_as_folder_slash_file_and_others_are_untouched() {
         let props = parse_properties(SAMPLE).unwrap();
         let find = |n: &str| props.iter().find(|p| p.name == n).unwrap();
-        assert_eq!(page_value(find("img"), &json!("b.PNG")), json!("wallpapers/b.PNG"));
+        assert_eq!(
+            page_value(find("img"), &json!("b.PNG")),
+            json!("wallpapers/b.PNG")
+        );
         assert_eq!(page_value(find("img"), &json!("")), json!(""));
         assert_eq!(page_value(find("check"), &json!(false)), json!(false));
     }
@@ -372,15 +509,32 @@ mod tests {
         let mut props = parse_properties(SAMPLE).unwrap();
         fill_folder_items(&mut props, &tmp.0);
         let img = props.iter().find(|p| p.name == "img").unwrap();
-        assert_eq!(img.kind, PropKind::FolderDropdown { folder: "wallpapers".into(), filter: "*.jpg|*.png".into(), items: vec!["a.jpg".into(), "b.PNG".into()] });
+        assert_eq!(
+            img.kind,
+            PropKind::FolderDropdown {
+                folder: "wallpapers".into(),
+                filter: "*.jpg|*.png".into(),
+                items: vec!["a.jpg".into(), "b.PNG".into()]
+            }
+        );
     }
 
     #[test]
     fn a_folder_that_climbs_out_of_the_wallpaper_is_not_listed() {
         let tmp = Tmp::new();
-        let mut props = parse_properties(r#"{"i":{"type":"folderDropdown","value":"","filter":"*.*","folder":"../.."}}"#).unwrap();
+        let mut props = parse_properties(
+            r#"{"i":{"type":"folderDropdown","value":"","filter":"*.*","folder":"../.."}}"#,
+        )
+        .unwrap();
         fill_folder_items(&mut props, &tmp.0);
-        assert_eq!(props[0].kind, PropKind::FolderDropdown { folder: "../..".into(), filter: "*.*".into(), items: vec![] });
+        assert_eq!(
+            props[0].kind,
+            PropKind::FolderDropdown {
+                folder: "../..".into(),
+                filter: "*.*".into(),
+                items: vec![]
+            }
+        );
     }
 
     #[test]

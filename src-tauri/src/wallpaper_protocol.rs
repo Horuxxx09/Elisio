@@ -35,7 +35,10 @@ pub fn set_freeze(png: Option<Vec<u8>>) {
 pub fn set_plan(json: String) {
     let id = serde_json::from_str::<serde_json::Value>(&json)
         .ok()
-        .and_then(|v| v.pointer("/entry/id").and_then(|id| id.as_str().map(str::to_string)));
+        .and_then(|v| {
+            v.pointer("/entry/id")
+                .and_then(|id| id.as_str().map(str::to_string))
+        });
     *CURRENT.lock().unwrap_or_else(|e| e.into_inner()) = id;
     *PLAN.lock().unwrap_or_else(|e| e.into_inner()) = json;
 }
@@ -62,11 +65,19 @@ pub fn percent_decode(text: &str) -> Option<String> {
 pub fn resolve_path(root: &Path, url_path: &str) -> Option<PathBuf> {
     let decoded = percent_decode(url_path)?.replace('\\', "/");
     let segments: Vec<&str> = decoded.trim_start_matches('/').split('/').collect();
-    if segments.len() < 2 || segments.iter().any(|s| s.is_empty() || *s == "." || *s == ".." || s.contains(':')) {
+    if segments.len() < 2
+        || segments
+            .iter()
+            .any(|s| s.is_empty() || *s == "." || *s == ".." || s.contains(':'))
+    {
         return None;
     }
     let wallpaper = root.join(segments[0]).canonicalize().ok()?;
-    let file = segments.iter().fold(root.to_path_buf(), |p, s| p.join(s)).canonicalize().ok()?;
+    let file = segments
+        .iter()
+        .fold(root.to_path_buf(), |p, s| p.join(s))
+        .canonicalize()
+        .ok()?;
     (file.starts_with(&wallpaper) && file.is_file()).then_some(file)
 }
 
@@ -74,9 +85,16 @@ pub fn resolve_path(root: &Path, url_path: &str) -> Option<PathBuf> {
 /// `/js/app.js`. Here the root holds every wallpaper, so a path that does not
 /// start with a wallpaper folder is taken to belong to the wallpaper on screen.
 pub fn rooted_path(root: &Path, current: Option<&str>, url_path: &str) -> String {
-    let Some(current) = current else { return url_path.to_string() };
-    let first = url_path.trim_start_matches('/').split('/').next().unwrap_or("");
-    let names_a_wallpaper = !first.is_empty() && !first.contains(['\\', ':', '%']) && root.join(first).is_dir();
+    let Some(current) = current else {
+        return url_path.to_string();
+    };
+    let first = url_path
+        .trim_start_matches('/')
+        .split('/')
+        .next()
+        .unwrap_or("");
+    let names_a_wallpaper =
+        !first.is_empty() && !first.contains(['\\', ':', '%']) && root.join(first).is_dir();
     if names_a_wallpaper {
         url_path.to_string()
     } else {
@@ -96,7 +114,11 @@ pub fn parse_range(header: &str, len: u64) -> Option<(u64, u64)> {
         return Some((len.saturating_sub(n), len - 1));
     }
     let start: u64 = from.parse().ok()?;
-    let end = if to.is_empty() { len - 1 } else { to.parse::<u64>().ok()?.min(len - 1) };
+    let end = if to.is_empty() {
+        len - 1
+    } else {
+        to.parse::<u64>().ok()?.min(len - 1)
+    };
     (start < len && start <= end).then_some((start, end))
 }
 
@@ -125,21 +147,33 @@ pub fn inject_shim(html: &str) -> String {
     let mut from = 0;
     while let Some(start) = lower[from..].find("<!--") {
         let start = from + start;
-        let end = lower[start..].find("-->").map(|e| start + e + 3).unwrap_or(lower.len());
+        let end = lower[start..]
+            .find("-->")
+            .map(|e| start + e + 3)
+            .unwrap_or(lower.len());
         comments.push((start, end));
         from = end;
     }
     let at = after_tag(html, &lower, "head", &comments)
         .or_else(|| after_tag(html, &lower, "html", &comments))
         .or_else(|| {
-            lower.find("<!doctype").filter(|i| !comments.iter().any(|(s, e)| i >= s && i < e)).and_then(|i| html[i..].find('>').map(|c| i + c + 1))
+            lower
+                .find("<!doctype")
+                .filter(|i| !comments.iter().any(|(s, e)| i >= s && i < e))
+                .and_then(|i| html[i..].find('>').map(|c| i + c + 1))
         })
         .unwrap_or(0);
     format!("{}{}{}", &html[..at], SHIM_TAG, &html[at..])
 }
 
 pub fn mime_for(path: &Path) -> &'static str {
-    match path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase().as_str() {
+    match path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_lowercase()
+        .as_str()
+    {
         "html" | "htm" => "text/html; charset=utf-8",
         "js" | "mjs" => "text/javascript",
         "css" => "text/css",
@@ -168,15 +202,22 @@ pub fn mime_for(path: &Path) -> &'static str {
 }
 
 pub fn route_report(query: &str) -> Option<ReportKind> {
-    query.split('&').find_map(|pair| match pair.split_once('=') {
-        Some(("kind", "stream-error")) => Some(ReportKind::StreamError),
-        Some(("kind", "ready")) => Some(ReportKind::Ready),
-        Some(("kind", "codec-error")) => Some(ReportKind::CodecError),
-        _ => None,
-    })
+    query
+        .split('&')
+        .find_map(|pair| match pair.split_once('=') {
+            Some(("kind", "stream-error")) => Some(ReportKind::StreamError),
+            Some(("kind", "ready")) => Some(ReportKind::Ready),
+            Some(("kind", "codec-error")) => Some(ReportKind::CodecError),
+            _ => None,
+        })
 }
 
-fn reply(status: u16, content_type: &str, body: Vec<u8>, extra: &[(&str, String)]) -> Response<Cow<'static, [u8]>> {
+fn reply(
+    status: u16,
+    content_type: &str,
+    body: Vec<u8>,
+    extra: &[(&str, String)],
+) -> Response<Cow<'static, [u8]>> {
     let mut builder = Response::builder()
         .status(status)
         .header("Content-Type", content_type)
@@ -188,12 +229,23 @@ fn reply(status: u16, content_type: &str, body: Vec<u8>, extra: &[(&str, String)
     builder.body(Cow::Owned(body)).expect("a valid response")
 }
 
-pub fn handle(root: &Path, request: &Request<Vec<u8>>, chunk: u64, on_report: &dyn Fn(ReportKind)) -> Response<Cow<'static, [u8]>> {
+pub fn handle(
+    root: &Path,
+    request: &Request<Vec<u8>>,
+    chunk: u64,
+    on_report: &dyn Fn(ReportKind),
+) -> Response<Cow<'static, [u8]>> {
     let current = CURRENT.lock().unwrap_or_else(|e| e.into_inner()).clone();
     handle_for(root, current.as_deref(), request, chunk, on_report)
 }
 
-pub fn handle_for(root: &Path, current: Option<&str>, request: &Request<Vec<u8>>, chunk: u64, on_report: &dyn Fn(ReportKind)) -> Response<Cow<'static, [u8]>> {
+pub fn handle_for(
+    root: &Path,
+    current: Option<&str>,
+    request: &Request<Vec<u8>>,
+    chunk: u64,
+    on_report: &dyn Fn(ReportKind),
+) -> Response<Cow<'static, [u8]>> {
     use std::io::{Read, Seek, SeekFrom};
     let path = request.uri().path();
     if path == SHIM_PATH {
@@ -201,11 +253,21 @@ pub fn handle_for(root: &Path, current: Option<&str>, request: &Request<Vec<u8>>
     }
     if path == "/__plan" {
         let json = PLAN.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        return reply(200, "application/json", json.into_bytes(), &[("Cache-Control", "no-store".to_string())]);
+        return reply(
+            200,
+            "application/json",
+            json.into_bytes(),
+            &[("Cache-Control", "no-store".to_string())],
+        );
     }
     if path == "/__freeze.png" {
         return match FREEZE.lock().unwrap_or_else(|e| e.into_inner()).clone() {
-            Some(png) => reply(200, "image/png", png, &[("Cache-Control", "no-store".to_string())]),
+            Some(png) => reply(
+                200,
+                "image/png",
+                png,
+                &[("Cache-Control", "no-store".to_string())],
+            ),
             None => reply(404, "text/plain", b"not found".to_vec(), &[]),
         };
     }
@@ -238,14 +300,28 @@ pub fn handle_for(root: &Path, current: Option<&str>, request: &Request<Vec<u8>>
         };
     };
     let Some((start, end)) = parse_range(range, len) else {
-        return reply(416, "text/plain", Vec::new(), &[("Content-Range", format!("bytes */{len}"))]);
+        return reply(
+            416,
+            "text/plain",
+            Vec::new(),
+            &[("Content-Range", format!("bytes */{len}"))],
+        );
     };
     let end = end.min(start + chunk.max(1) - 1);
     let mut body = vec![0u8; (end - start + 1) as usize];
-    if handle.seek(SeekFrom::Start(start)).and_then(|_| handle.read_exact(&mut body)).is_err() {
+    if handle
+        .seek(SeekFrom::Start(start))
+        .and_then(|_| handle.read_exact(&mut body))
+        .is_err()
+    {
         return reply(404, "text/plain", b"not found".to_vec(), &[]);
     }
-    reply(206, mime, body, &[("Content-Range", format!("bytes {start}-{end}/{len}"))])
+    reply(
+        206,
+        mime,
+        body,
+        &[("Content-Range", format!("bytes {start}-{end}/{len}"))],
+    )
 }
 
 static REPORT_HANDLER: std::sync::OnceLock<fn(ReportKind)> = std::sync::OnceLock::new();
@@ -257,11 +333,16 @@ pub fn set_report_handler(handler: fn(ReportKind)) {
 
 /// Entry point for `register_uri_scheme_protocol("fondo", …)`.
 pub fn serve(request: Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
-    handle(&crate::wallpaper_library::library_dir(), &request, CHUNK, &|kind| {
-        if let Some(handler) = REPORT_HANDLER.get() {
-            handler(kind);
-        }
-    })
+    handle(
+        &crate::wallpaper_library::library_dir(),
+        &request,
+        CHUNK,
+        &|kind| {
+            if let Some(handler) = REPORT_HANDLER.get() {
+                handler(kind);
+            }
+        },
+    )
 }
 
 #[cfg(test)]
@@ -275,7 +356,11 @@ mod tests {
         let tmp = Tmp::new();
         let w = tmp.path().join("w1");
         fs::create_dir_all(w.join("js")).unwrap();
-        fs::write(w.join("index.html"), "<!doctype html><html><head><title>t</title></head><body>hola</body></html>").unwrap();
+        fs::write(
+            w.join("index.html"),
+            "<!doctype html><html><head><title>t</title></head><body>hola</body></html>",
+        )
+        .unwrap();
         fs::write(w.join("a b.html"), "<p>espacio</p>").unwrap();
         fs::write(w.join("canción.txt"), "tilde").unwrap();
         fs::write(w.join("js").join("app.js"), "//js").unwrap();
@@ -286,13 +371,20 @@ mod tests {
         tmp
     }
 
-    fn get(root: &Path, path: &str, range: Option<&str>, chunk: u64) -> (Response<Cow<'static, [u8]>>, Option<ReportKind>) {
+    fn get(
+        root: &Path,
+        path: &str,
+        range: Option<&str>,
+        chunk: u64,
+    ) -> (Response<Cow<'static, [u8]>>, Option<ReportKind>) {
         let mut builder = Request::builder().uri(format!("http://fondo.localhost{path}"));
         if let Some(r) = range {
             builder = builder.header("Range", r);
         }
         let seen = Cell::new(None);
-        let response = handle(root, &builder.body(Vec::new()).unwrap(), chunk, &|k| seen.set(Some(k)));
+        let response = handle(root, &builder.body(Vec::new()).unwrap(), chunk, &|k| {
+            seen.set(Some(k))
+        });
         (response, seen.get())
     }
 
@@ -312,28 +404,46 @@ mod tests {
     }
 
     fn header(r: &Response<Cow<'static, [u8]>>, name: &str) -> String {
-        r.headers().get(name).map(|v| v.to_str().unwrap().to_string()).unwrap_or_default()
+        r.headers()
+            .get(name)
+            .map(|v| v.to_str().unwrap().to_string())
+            .unwrap_or_default()
     }
 
     #[test]
     fn rooted_path_gives_absolute_paths_to_the_wallpaper_on_screen() {
         let t = lib();
-        assert_eq!(rooted_path(t.path(), Some("w1"), "/js/app.js"), "/w1/js/app.js");
-        assert_eq!(rooted_path(t.path(), Some("w1"), "/index.html"), "/w1/index.html");
+        assert_eq!(
+            rooted_path(t.path(), Some("w1"), "/js/app.js"),
+            "/w1/js/app.js"
+        );
+        assert_eq!(
+            rooted_path(t.path(), Some("w1"), "/index.html"),
+            "/w1/index.html"
+        );
     }
 
     #[test]
     fn rooted_path_leaves_paths_that_already_name_a_wallpaper() {
         let t = lib();
-        assert_eq!(rooted_path(t.path(), Some("w1"), "/w2/secreto.txt"), "/w2/secreto.txt");
-        assert_eq!(rooted_path(t.path(), Some("w1"), "/w1/js/app.js"), "/w1/js/app.js");
+        assert_eq!(
+            rooted_path(t.path(), Some("w1"), "/w2/secreto.txt"),
+            "/w2/secreto.txt"
+        );
+        assert_eq!(
+            rooted_path(t.path(), Some("w1"), "/w1/js/app.js"),
+            "/w1/js/app.js"
+        );
         assert_eq!(rooted_path(t.path(), None, "/js/app.js"), "/js/app.js");
     }
 
     #[test]
     fn root_absolute_request_is_served_from_the_current_wallpaper() {
         let t = lib();
-        let request = Request::builder().uri("http://fondo.localhost/js/app.js").body(Vec::new()).unwrap();
+        let request = Request::builder()
+            .uri("http://fondo.localhost/js/app.js")
+            .body(Vec::new())
+            .unwrap();
         let ok = handle_for(t.path(), Some("w1"), &request, CHUNK, &|_| {});
         assert_eq!(ok.status(), 200);
         assert_eq!(ok.body().as_ref(), b"//js");
@@ -344,9 +454,20 @@ mod tests {
     #[test]
     fn root_absolute_request_still_cannot_leave_the_wallpaper() {
         let t = lib();
-        for bad in ["/../w2/secreto.txt", "/js/../../w2/secreto.txt", "/%2e%2e/w2/secreto.txt"] {
-            let request = Request::builder().uri(format!("http://fondo.localhost{bad}")).body(Vec::new()).unwrap();
-            assert_eq!(handle_for(t.path(), Some("w1"), &request, CHUNK, &|_| {}).status(), 404, "{bad}");
+        for bad in [
+            "/../w2/secreto.txt",
+            "/js/../../w2/secreto.txt",
+            "/%2e%2e/w2/secreto.txt",
+        ] {
+            let request = Request::builder()
+                .uri(format!("http://fondo.localhost{bad}"))
+                .body(Vec::new())
+                .unwrap();
+            assert_eq!(
+                handle_for(t.path(), Some("w1"), &request, CHUNK, &|_| {}).status(),
+                404,
+                "{bad}"
+            );
         }
     }
 
@@ -414,7 +535,8 @@ mod tests {
 
     #[test]
     fn inject_shim_goes_in_the_head_once() {
-        let out = inject_shim("<!doctype html><html><head><title>t</title></head><body></body></html>");
+        let out =
+            inject_shim("<!doctype html><html><head><title>t</title></head><body></body></html>");
         assert_eq!(out.matches("__elisio_shim.js").count(), 1);
         assert!(out.find("<head>").unwrap() < out.find("__elisio_shim.js").unwrap());
         assert!(out.starts_with("<!doctype html>"));
@@ -452,9 +574,18 @@ mod tests {
     #[test]
     fn route_report_knows_stream_errors_and_page_ready() {
         assert_eq!(route_report("kind=ready"), Some(ReportKind::Ready));
-        assert_eq!(route_report("kind=codec-error"), Some(ReportKind::CodecError));
-        assert_eq!(route_report("kind=stream-error"), Some(ReportKind::StreamError));
-        assert_eq!(route_report("x=1&kind=stream-error"), Some(ReportKind::StreamError));
+        assert_eq!(
+            route_report("kind=codec-error"),
+            Some(ReportKind::CodecError)
+        );
+        assert_eq!(
+            route_report("kind=stream-error"),
+            Some(ReportKind::StreamError)
+        );
+        assert_eq!(
+            route_report("x=1&kind=stream-error"),
+            Some(ReportKind::StreamError)
+        );
         assert_eq!(route_report("kind=otra"), None);
         assert_eq!(route_report(""), None);
     }
@@ -500,7 +631,12 @@ mod tests {
         assert_eq!(r.status(), 416);
         assert_eq!(header(&r, "content-range"), "bytes */100");
         assert_eq!(get(t.path(), "/w1/nada.mp4", None, CHUNK).0.status(), 404);
-        assert_eq!(get(t.path(), "/w1/../w2/secreto.txt", None, CHUNK).0.status(), 404);
+        assert_eq!(
+            get(t.path(), "/w1/../w2/secreto.txt", None, CHUNK)
+                .0
+                .status(),
+            404
+        );
     }
 
     #[test]

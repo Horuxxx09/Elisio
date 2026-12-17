@@ -49,9 +49,14 @@ pub fn kind_from_lively_type(t: i64) -> WallpaperKind {
 
 /// Seconds from a YouTube link's `t=` or `start=`: `582`, `582s`, `9m42s`, `1h2m3s`.
 pub fn youtube_start_seconds(url: &str) -> Option<u32> {
-    let query = url.split_once('?').map(|(_, q)| q).or_else(|| url.split_once('#').map(|(_, f)| f))?;
+    let query = url
+        .split_once('?')
+        .map(|(_, q)| q)
+        .or_else(|| url.split_once('#').map(|(_, f)| f))?;
     for pair in query.split(['&', '#']) {
-        let Some((key, value)) = pair.split_once('=') else { continue };
+        let Some((key, value)) = pair.split_once('=') else {
+            continue;
+        };
         if key == "t" || key == "start" {
             return parse_duration(value);
         }
@@ -103,25 +108,47 @@ fn file_name_is_safe(kind: WallpaperKind, name: &str) -> bool {
 }
 
 pub fn parse_info(id: &str, json: &str) -> Result<WallpaperEntry, String> {
-    let value: serde_json::Value =
-        serde_json::from_str(json.trim_start_matches('\u{feff}')).map_err(|e| format!("LivelyInfo.json: {e}"))?;
-    let kind = kind_from_lively_type(value.get("Type").and_then(|v| v.as_i64()).ok_or("LivelyInfo.json: missing Type")?);
+    let value: serde_json::Value = serde_json::from_str(json.trim_start_matches('\u{feff}'))
+        .map_err(|e| format!("LivelyInfo.json: {e}"))?;
+    let kind = kind_from_lively_type(
+        value
+            .get("Type")
+            .and_then(|v| v.as_i64())
+            .ok_or("LivelyInfo.json: missing Type")?,
+    );
     let file_name = value
         .get("FileName")
         .and_then(|v| v.as_str())
         .filter(|s| !s.is_empty())
         .ok_or("LivelyInfo.json: missing FileName")?
         .to_string();
-    let kind = if file_name_is_safe(kind, &file_name) { kind } else { WallpaperKind::Unsupported };
+    let kind = if file_name_is_safe(kind, &file_name) {
+        kind
+    } else {
+        WallpaperKind::Unsupported
+    };
     let title = value
         .get("Title")
         .and_then(|v| v.as_str())
         .filter(|s| !s.trim().is_empty())
         .unwrap_or(id)
         .to_string();
-    let thumbnail = value.get("Thumbnail").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).map(String::from);
-    let start_seconds = (kind == WallpaperKind::Youtube).then(|| youtube_start_seconds(&file_name)).flatten();
-    Ok(WallpaperEntry { id: id.to_string(), title, kind, file_name, thumbnail, start_seconds })
+    let thumbnail = value
+        .get("Thumbnail")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+        .map(String::from);
+    let start_seconds = (kind == WallpaperKind::Youtube)
+        .then(|| youtube_start_seconds(&file_name))
+        .flatten();
+    Ok(WallpaperEntry {
+        id: id.to_string(),
+        title,
+        kind,
+        file_name,
+        thumbnail,
+        start_seconds,
+    })
 }
 
 /// Lowercase, accents removed: "Árbol" sorts before "Zorro" whatever the case.
@@ -144,19 +171,35 @@ fn sort_key(title: &str) -> String {
 const DEFAULT_THUMBNAILS: [&str; 3] = ["lively_t.jpg", "thumbnail.jpg", "thumbnail.png"];
 
 fn read_entry(dir: &Path) -> Result<WallpaperEntry, String> {
-    let id = dir.file_name().and_then(|n| n.to_str()).ok_or("bad folder name")?;
+    let id = dir
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("bad folder name")?;
     let json = std::fs::read_to_string(dir.join("LivelyInfo.json")).map_err(|e| e.to_string())?;
     let mut entry = parse_info(id, &json)?;
-    if entry.thumbnail.as_ref().map(|t| !dir.join(t).exists()).unwrap_or(true) {
-        entry.thumbnail = DEFAULT_THUMBNAILS.iter().find(|n| dir.join(n).exists()).map(|n| n.to_string());
+    if entry
+        .thumbnail
+        .as_ref()
+        .map(|t| !dir.join(t).exists())
+        .unwrap_or(true)
+    {
+        entry.thumbnail = DEFAULT_THUMBNAILS
+            .iter()
+            .find(|n| dir.join(n).exists())
+            .map(|n| n.to_string());
     }
     Ok(entry)
 }
 
 pub fn list(dir: &Path) -> Vec<WallpaperEntry> {
-    let Ok(read) = std::fs::read_dir(dir) else { return Vec::new() };
-    let mut entries: Vec<WallpaperEntry> =
-        read.flatten().filter(|e| e.path().is_dir()).filter_map(|e| read_entry(&e.path()).ok()).collect();
+    let Ok(read) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut entries: Vec<WallpaperEntry> = read
+        .flatten()
+        .filter(|e| e.path().is_dir())
+        .filter_map(|e| read_entry(&e.path()).ok())
+        .collect();
     entries.sort_by_key(|e| sort_key(&e.title));
     entries
 }
@@ -178,9 +221,13 @@ fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
 pub fn import_from_lively(src_roots: &[PathBuf], dest: &Path) -> ImportReport {
     let mut report = ImportReport::default();
     for root in src_roots {
-        let Ok(read) = std::fs::read_dir(root) else { continue };
+        let Ok(read) = std::fs::read_dir(root) else {
+            continue;
+        };
         for folder in read.flatten().map(|e| e.path()).filter(|p| p.is_dir()) {
-            let Ok(entry) = read_entry(&folder) else { continue };
+            let Ok(entry) = read_entry(&folder) else {
+                continue;
+            };
             if entry.kind == WallpaperKind::Unsupported {
                 report.unsupported.push(entry.title);
                 continue;
@@ -207,7 +254,12 @@ fn unique_suffix() -> String {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.subsec_nanos() as u64 ^ d.as_secs())
         .unwrap_or(0);
-    format!("{:08x}", (nanos as u32) ^ N.fetch_add(0x9e37, Ordering::SeqCst).wrapping_mul(2654435761))
+    format!(
+        "{:08x}",
+        (nanos as u32)
+            ^ N.fetch_add(0x9e37, Ordering::SeqCst)
+                .wrapping_mul(2654435761)
+    )
 }
 
 fn slug(text: &str) -> String {
@@ -222,19 +274,35 @@ fn slug(text: &str) -> String {
     out.trim_matches('-').chars().take(30).collect()
 }
 
-fn write_info(dir: &Path, title: &str, lively_type: i64, file_name: &str, thumbnail: Option<&str>) -> Result<(), String> {
+fn write_info(
+    dir: &Path,
+    title: &str,
+    lively_type: i64,
+    file_name: &str,
+    thumbnail: Option<&str>,
+) -> Result<(), String> {
     let mut info = serde_json::json!({ "AppVersion": "elisio", "Title": title, "Type": lively_type, "FileName": file_name });
     if let Some(t) = thumbnail {
         info["Thumbnail"] = t.into();
     }
-    std::fs::write(dir.join("LivelyInfo.json"), serde_json::to_string_pretty(&info).map_err(|e| e.to_string())?)
-        .map_err(|e| e.to_string())
+    std::fs::write(
+        dir.join("LivelyInfo.json"),
+        serde_json::to_string_pretty(&info).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())
 }
 
 pub fn add_file(dest: &Path, file: &Path) -> Result<WallpaperEntry, String> {
-    let name = file.file_name().and_then(|n| n.to_str()).ok_or("Bad file name")?;
+    let name = file
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("Bad file name")?;
     let stem = file.file_stem().and_then(|n| n.to_str()).unwrap_or(name);
-    let ext = file.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    let ext = file
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_lowercase();
     let (lively_type, own_thumbnail) = match ext.as_str() {
         "mp4" | "webm" | "mkv" | "mov" | "avi" | "m4v" => (7, false),
         "gif" => (8, true),
@@ -255,20 +323,37 @@ pub fn add_file(dest: &Path, file: &Path) -> Result<WallpaperEntry, String> {
 }
 
 fn youtube_video_id(url: &str) -> Option<String> {
-    let rest = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://"))?;
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
     let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
     let host = host.to_lowercase();
-    if !["youtu.be", "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"].contains(&host.as_str()) {
+    if ![
+        "youtu.be",
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "music.youtube.com",
+    ]
+    .contains(&host.as_str())
+    {
         return None;
     }
     let id = if host == "youtu.be" {
         path.split(['?', '#', '/']).next().unwrap_or("").to_string()
     } else if let Some(query) = path.split_once('?').map(|(_, q)| q) {
-        query.split('&').find_map(|p| p.strip_prefix("v=")).unwrap_or("").to_string()
+        query
+            .split('&')
+            .find_map(|p| p.strip_prefix("v="))
+            .unwrap_or("")
+            .to_string()
     } else {
         path.rsplit('/').next().unwrap_or("").to_string()
     };
-    let id: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect();
+    let id: String = id
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect();
     (!id.is_empty()).then_some(id)
 }
 
@@ -300,7 +385,9 @@ pub fn remove(dest: &Path, id: &str) -> Result<(), String> {
 }
 
 pub fn library_dir() -> PathBuf {
-    PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("Elisio").join("fondos")
+    PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default())
+        .join("Elisio")
+        .join("fondos")
 }
 
 /// Where Lively keeps wallpapers (Store or classic install). Read once, on import.
@@ -308,8 +395,18 @@ fn lively_roots() -> Vec<PathBuf> {
     let local = PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default());
     let mut libraries = vec![local.join("Lively Wallpaper").join("Library")];
     if let Ok(read) = std::fs::read_dir(local.join("Packages")) {
-        for package in read.flatten().filter(|e| e.file_name().to_string_lossy().contains("LivelyWallpaper")) {
-            libraries.push(package.path().join("LocalCache").join("Local").join("Lively Wallpaper").join("Library"));
+        for package in read
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains("LivelyWallpaper"))
+        {
+            libraries.push(
+                package
+                    .path()
+                    .join("LocalCache")
+                    .join("Local")
+                    .join("Lively Wallpaper")
+                    .join("Library"),
+            );
         }
     }
     libraries
@@ -381,35 +478,62 @@ mod tests {
         assert_eq!(kind_from_lively_type(10), WallpaperKind::Youtube);
         assert_eq!(kind_from_lively_type(11), WallpaperKind::Picture);
         for unity_godot_app in [0, 4, 5, 6, 9, 99] {
-            assert_eq!(kind_from_lively_type(unity_godot_app), WallpaperKind::Unsupported);
+            assert_eq!(
+                kind_from_lively_type(unity_godot_app),
+                WallpaperKind::Unsupported
+            );
         }
     }
 
     #[test]
     fn youtube_start_reads_t_and_start_in_every_format() {
-        assert_eq!(youtube_start_seconds("https://youtu.be/xxxxxxxxxxx?si=a&t=582"), Some(582));
-        assert_eq!(youtube_start_seconds("https://www.youtube.com/watch?v=abc&t=582s"), Some(582));
-        assert_eq!(youtube_start_seconds("https://www.youtube.com/watch?v=abc&start=90"), Some(90));
-        assert_eq!(youtube_start_seconds("https://youtu.be/abc?t=9m42s"), Some(582));
-        assert_eq!(youtube_start_seconds("https://youtu.be/abc?t=1h2m3s"), Some(3723));
+        assert_eq!(
+            youtube_start_seconds("https://youtu.be/xxxxxxxxxxx?si=a&t=582"),
+            Some(582)
+        );
+        assert_eq!(
+            youtube_start_seconds("https://www.youtube.com/watch?v=abc&t=582s"),
+            Some(582)
+        );
+        assert_eq!(
+            youtube_start_seconds("https://www.youtube.com/watch?v=abc&start=90"),
+            Some(90)
+        );
+        assert_eq!(
+            youtube_start_seconds("https://youtu.be/abc?t=9m42s"),
+            Some(582)
+        );
+        assert_eq!(
+            youtube_start_seconds("https://youtu.be/abc?t=1h2m3s"),
+            Some(3723)
+        );
         assert_eq!(youtube_start_seconds("https://youtu.be/abc"), None);
         assert_eq!(youtube_start_seconds("https://youtu.be/abc?t=zzz"), None);
     }
 
     #[test]
     fn parse_info_reads_a_video_a_youtube_link_and_a_unity_app() {
-        let video = parse_info("a1", r#"{"Title":"Goku","Type":7,"FileName":"goku.mp4","Thumbnail":"t.jpg"}"#).unwrap();
+        let video = parse_info(
+            "a1",
+            r#"{"Title":"Goku","Type":7,"FileName":"goku.mp4","Thumbnail":"t.jpg"}"#,
+        )
+        .unwrap();
         assert_eq!(video.kind, WallpaperKind::Video);
         assert_eq!(video.title, "Goku");
         assert_eq!(video.file_name, "goku.mp4");
         assert_eq!(video.thumbnail.as_deref(), Some("t.jpg"));
         assert_eq!(video.start_seconds, None);
 
-        let yt = parse_info("a2", r#"{"Title":"naruto","Type":10,"FileName":"https://youtu.be/SLGVHpZUnWg?si=Y&t=582"}"#).unwrap();
+        let yt = parse_info(
+            "a2",
+            r#"{"Title":"naruto","Type":10,"FileName":"https://youtu.be/SLGVHpZUnWg?si=Y&t=582"}"#,
+        )
+        .unwrap();
         assert_eq!(yt.kind, WallpaperKind::Youtube);
         assert_eq!(yt.start_seconds, Some(582));
 
-        let unity = parse_info("a3", r#"{"Title":"Juego","Type":5,"FileName":"juego.exe"}"#).unwrap();
+        let unity =
+            parse_info("a3", r#"{"Title":"Juego","Type":5,"FileName":"juego.exe"}"#).unwrap();
         assert_eq!(unity.kind, WallpaperKind::Unsupported);
     }
 
@@ -425,10 +549,20 @@ mod tests {
             let json = serde_json::json!({ "Type": t, "FileName": name }).to_string();
             parse_info("w", &json).unwrap().kind
         };
-        for bad in ["..\\x.mp4", "../x.mp4", "a/../../x.mp4", "C:\\x.mp4", "/x.mp4", "\\\\server\\x.mp4"] {
+        for bad in [
+            "..\\x.mp4",
+            "../x.mp4",
+            "a/../../x.mp4",
+            "C:\\x.mp4",
+            "/x.mp4",
+            "\\\\server\\x.mp4",
+        ] {
             assert_eq!(kind(7, bad), WallpaperKind::Unsupported, "{bad}");
         }
-        assert_eq!(kind(10, "--batch-file=lista.txt"), WallpaperKind::Unsupported);
+        assert_eq!(
+            kind(10, "--batch-file=lista.txt"),
+            WallpaperKind::Unsupported
+        );
         assert_eq!(kind(10, "x.mp4"), WallpaperKind::Unsupported);
         assert_eq!(kind(7, "sub/a b é.mp4"), WallpaperKind::Video);
         assert_eq!(kind(3, "https://example.com/p"), WallpaperKind::Web);
@@ -445,8 +579,16 @@ mod tests {
     #[test]
     fn list_skips_a_broken_folder_and_keeps_the_rest_sorted_without_accents() {
         let tmp = Tmp::new();
-        wallpaper(tmp.path(), "z", r#"{"Title":"Zorro","Type":7,"FileName":"z.mp4"}"#);
-        wallpaper(tmp.path(), "a", r#"{"Title":"Árbol","Type":7,"FileName":"a.mp4"}"#);
+        wallpaper(
+            tmp.path(),
+            "z",
+            r#"{"Title":"Zorro","Type":7,"FileName":"z.mp4"}"#,
+        );
+        wallpaper(
+            tmp.path(),
+            "a",
+            r#"{"Title":"Árbol","Type":7,"FileName":"a.mp4"}"#,
+        );
         wallpaper(tmp.path(), "roto", "{ esto no es json");
         fs::create_dir_all(tmp.path().join("sin-info")).unwrap();
         let titles: Vec<String> = list(tmp.path()).into_iter().map(|e| e.title).collect();
@@ -456,9 +598,16 @@ mod tests {
     #[test]
     fn list_finds_a_default_thumbnail_when_the_info_names_none() {
         let tmp = Tmp::new();
-        let dir = wallpaper(tmp.path(), "w", r#"{"Title":"W","Type":1,"FileName":"index.html"}"#);
+        let dir = wallpaper(
+            tmp.path(),
+            "w",
+            r#"{"Title":"W","Type":1,"FileName":"index.html"}"#,
+        );
         fs::write(dir.join("lively_t.jpg"), b"x").unwrap();
-        assert_eq!(list(tmp.path())[0].thumbnail.as_deref(), Some("lively_t.jpg"));
+        assert_eq!(
+            list(tmp.path())[0].thumbnail.as_deref(),
+            Some("lively_t.jpg")
+        );
     }
 
     #[test]
@@ -467,22 +616,45 @@ mod tests {
         let dst = Tmp::new();
         let wallpapers = src.path().join("wallpapers");
         let wptmp = src.path().join("wptmp");
-        let web = wallpaper(&wallpapers, "w1", r#"{"Title":"Rain","Type":1,"FileName":"index.html"}"#);
+        let web = wallpaper(
+            &wallpapers,
+            "w1",
+            r#"{"Title":"Rain","Type":1,"FileName":"index.html"}"#,
+        );
         fs::write(web.join("license.txt"), b"MIT").unwrap();
         fs::create_dir_all(web.join("js")).unwrap();
         fs::write(web.join("js").join("app.js"), b"//").unwrap();
-        let vid = wallpaper(&wptmp, "v1", r#"{"Title":"Goku","Type":7,"FileName":"goku.mp4"}"#);
+        let vid = wallpaper(
+            &wptmp,
+            "v1",
+            r#"{"Title":"Goku","Type":7,"FileName":"goku.mp4"}"#,
+        );
         fs::write(vid.join("goku.mp4"), b"video").unwrap();
-        wallpaper(&wallpapers, "u1", r#"{"Title":"Un juego","Type":5,"FileName":"j.exe"}"#);
+        wallpaper(
+            &wallpapers,
+            "u1",
+            r#"{"Title":"Un juego","Type":5,"FileName":"j.exe"}"#,
+        );
 
         let before: Vec<_> = walk(src.path());
         let report = import_from_lively(&[wallpapers.clone(), wptmp.clone()], dst.path());
-        assert_eq!(report, ImportReport { copied: 2, skipped: 0, unsupported: vec!["Un juego".to_string()] });
+        assert_eq!(
+            report,
+            ImportReport {
+                copied: 2,
+                skipped: 0,
+                unsupported: vec!["Un juego".to_string()]
+            }
+        );
         assert!(dst.path().join("w1").join("license.txt").exists());
         assert!(dst.path().join("w1").join("js").join("app.js").exists());
         assert!(dst.path().join("v1").join("goku.mp4").exists());
         assert!(!dst.path().join("u1").exists());
-        assert_eq!(walk(src.path()), before, "the Lively folder must not change");
+        assert_eq!(
+            walk(src.path()),
+            before,
+            "the Lively folder must not change"
+        );
 
         let again = import_from_lively(&[wallpapers, wptmp], dst.path());
         assert_eq!((again.copied, again.skipped), (0, 2));
@@ -537,7 +709,10 @@ mod tests {
         let e = add_youtube(lib.path(), "https://youtu.be/SLGVHpZUnWg?t=582").unwrap();
         assert_eq!(e.kind, WallpaperKind::Youtube);
         assert_eq!(e.start_seconds, Some(582));
-        assert_eq!(list(lib.path())[0].file_name, "https://youtu.be/SLGVHpZUnWg?t=582");
+        assert_eq!(
+            list(lib.path())[0].file_name,
+            "https://youtu.be/SLGVHpZUnWg?t=582"
+        );
         assert!(add_youtube(lib.path(), "https://example.com/video").is_err());
         assert!(add_youtube(lib.path(), "no es un enlace").is_err());
     }
@@ -545,7 +720,11 @@ mod tests {
     #[test]
     fn remove_deletes_the_folder_and_refuses_ids_that_climb_out() {
         let lib = Tmp::new();
-        wallpaper(lib.path(), "w", r#"{"Title":"W","Type":1,"FileName":"index.html"}"#);
+        wallpaper(
+            lib.path(),
+            "w",
+            r#"{"Title":"W","Type":1,"FileName":"index.html"}"#,
+        );
         let outside = Tmp::new();
         fs::write(outside.path().join("keep.txt"), b"k").unwrap();
         assert!(remove(lib.path(), "../x").is_err());

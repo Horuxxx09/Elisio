@@ -17,12 +17,13 @@ mod shelf;
 mod shelf_preview;
 mod state;
 mod system;
-mod tray;
 #[cfg(test)]
 mod test_support;
+mod tray;
 mod types;
 mod updater;
 mod usb;
+mod utils;
 mod wallpaper;
 mod wallpaper_attach;
 mod wallpaper_codec;
@@ -30,10 +31,9 @@ mod wallpaper_feed;
 mod wallpaper_input;
 mod wallpaper_library;
 mod wallpaper_pause;
+mod wallpaper_properties;
 mod wallpaper_protocol;
 mod wallpaper_youtube;
-mod wallpaper_properties;
-mod utils;
 mod wifi;
 mod window_region;
 

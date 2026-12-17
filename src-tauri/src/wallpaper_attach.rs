@@ -54,7 +54,12 @@ pub fn needs_resize(window: (i32, i32, i32, i32), monitor: (i32, i32, i32, i32))
 }
 
 pub fn monitor_window_rect(monitor: (i32, i32, i32, i32)) -> (i32, i32, i32, i32) {
-    (monitor.0, monitor.1, monitor.2 - monitor.0, monitor.3 - monitor.1)
+    (
+        monitor.0,
+        monitor.1,
+        monitor.2 - monitor.0,
+        monitor.3 - monitor.1,
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -70,10 +75,10 @@ use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MonitorFromPoint, ScreenToClient, MONITORINFO, MONITOR_DEFAULTTOPRIMARY,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, FindWindowExW, FindWindowW, GetParent, GetWindowLongPtrW, GetWindowRect, IsWindow, SendMessageTimeoutW,
-    SetParent, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, GWL_STYLE, SMTO_NORMAL, SWP_NOACTIVATE,
-    SWP_SHOWWINDOW, WS_CAPTION, WS_CHILD, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-    WS_POPUP, WS_THICKFRAME, WS_VISIBLE,
+    EnumWindows, FindWindowExW, FindWindowW, GetParent, GetWindowLongPtrW, GetWindowRect, IsWindow,
+    SendMessageTimeoutW, SetParent, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, GWL_STYLE,
+    SMTO_NORMAL, SWP_NOACTIVATE, SWP_SHOWWINDOW, WS_CAPTION, WS_CHILD, WS_EX_APPWINDOW,
+    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP, WS_THICKFRAME, WS_VISIBLE,
 };
 
 /// Label of the config template in tauri.conf.json.
@@ -106,7 +111,10 @@ pub fn read_desktop_tree() -> DesktopTree {
             1000,
             Some(&mut _result),
         );
-        let mut tree = DesktopTree { progman: progman.0 as isize, ..Default::default() };
+        let mut tree = DesktopTree {
+            progman: progman.0 as isize,
+            ..Default::default()
+        };
         if let Ok(defview) = FindWindowExW(Some(progman), None, w!("SHELLDLL_DefView"), None) {
             tree.defview_in_progman = true;
             tree.defview = defview.0 as isize;
@@ -143,7 +151,8 @@ pub fn attach(hwnd: isize) -> Result<AttachStrategy, String> {
         let window = hwnd_of(hwnd);
 
         let style = GetWindowLongPtrW(window, GWL_STYLE) as u32;
-        let style = (style & !(WS_POPUP.0 | WS_CAPTION.0 | WS_THICKFRAME.0)) | WS_CHILD.0 | WS_VISIBLE.0;
+        let style =
+            (style & !(WS_POPUP.0 | WS_CAPTION.0 | WS_THICKFRAME.0)) | WS_CHILD.0 | WS_VISIBLE.0;
         SetWindowLongPtrW(window, GWL_STYLE, style as isize);
         let ex = GetWindowLongPtrW(window, GWL_EXSTYLE) as u32;
         let ex = (ex & !WS_EX_APPWINDOW.0) | WS_EX_NOACTIVATE.0 | WS_EX_TOOLWINDOW.0;
@@ -153,11 +162,19 @@ pub fn attach(hwnd: isize) -> Result<AttachStrategy, String> {
 
         // Size: the primary monitor, in physical pixels, relative to the parent.
         let monitor = MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
-        let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let mut info = MONITORINFO {
+            cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+            ..Default::default()
+        };
         if !GetMonitorInfoW(monitor, &mut info).as_bool() {
             return Err("GetMonitorInfo failed".into());
         }
-        let RECT { left, top, right, bottom } = info.rcMonitor;
+        let RECT {
+            left,
+            top,
+            right,
+            bottom,
+        } = info.rcMonitor;
         let (_, _, width, height) = monitor_window_rect((left, top, right, bottom));
         let mut origin = POINT { x: left, y: top };
         let _ = ScreenToClient(parent, &mut origin);
@@ -167,8 +184,16 @@ pub fn attach(hwnd: isize) -> Result<AttachStrategy, String> {
             AttachStrategy::ProgmanChild => Some(hwnd_of(tree.defview)),
             AttachStrategy::WorkerW => None,
         };
-        SetWindowPos(window, insert_after, origin.x, origin.y, width, height, SWP_NOACTIVATE | SWP_SHOWWINDOW)
-            .map_err(|e| format!("SetWindowPos failed: {e}"))?;
+        SetWindowPos(
+            window,
+            insert_after,
+            origin.x,
+            origin.y,
+            width,
+            height,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+        )
+        .map_err(|e| format!("SetWindowPos failed: {e}"))?;
         Ok(strategy)
     }
 }
@@ -177,23 +202,41 @@ pub fn attach(hwnd: isize) -> Result<AttachStrategy, String> {
 fn primary_monitor_rect() -> Option<(i32, i32, i32, i32)> {
     unsafe {
         let monitor = MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
-        let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let mut info = MONITORINFO {
+            cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+            ..Default::default()
+        };
         if !GetMonitorInfoW(monitor, &mut info).as_bool() {
             return None;
         }
-        let RECT { left, top, right, bottom } = info.rcMonitor;
+        let RECT {
+            left,
+            top,
+            right,
+            bottom,
+        } = info.rcMonitor;
         Some(monitor_window_rect((left, top, right, bottom)))
     }
 }
 
 /// True when the window's size or place on the screen no longer matches the primary monitor.
 fn window_needs_resize(hwnd: HWND) -> bool {
-    let Some(monitor) = primary_monitor_rect() else { return false };
+    let Some(monitor) = primary_monitor_rect() else {
+        return false;
+    };
     let mut rect = RECT::default();
     if unsafe { GetWindowRect(hwnd, &mut rect) }.is_err() {
         return false;
     }
-    needs_resize((rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top), monitor)
+    needs_resize(
+        (
+            rect.left,
+            rect.top,
+            rect.right - rect.left,
+            rect.bottom - rect.top,
+        ),
+        monitor,
+    )
 }
 
 static WATCH_GENERATION: AtomicU32 = AtomicU32::new(0);
@@ -205,7 +248,10 @@ static STOPPING: AtomicBool = AtomicBool::new(false);
 /// is simply replaced under a new label.
 pub fn create_and_attach(app: &AppHandle) -> Result<AttachStrategy, String> {
     if let Some(old) = app.get_webview_window(&current_label()) {
-        let alive = old.hwnd().map(|h| unsafe { IsWindow(Some(h)).as_bool() }).unwrap_or(false);
+        let alive = old
+            .hwnd()
+            .map(|h| unsafe { IsWindow(Some(h)).as_bool() })
+            .unwrap_or(false);
         let _ = old.destroy();
         if alive {
             let started = std::time::Instant::now();
@@ -234,7 +280,10 @@ pub fn create_and_attach(app: &AppHandle) -> Result<AttachStrategy, String> {
         .map_err(|e| e.to_string())?;
     let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as isize;
     let strategy = attach(hwnd)?;
-    EXPECTED_PARENT.store(read_desktop_tree().workerw_behind_defview.unwrap_or(0), Ordering::Relaxed);
+    EXPECTED_PARENT.store(
+        read_desktop_tree().workerw_behind_defview.unwrap_or(0),
+        Ordering::Relaxed,
+    );
     Ok(strategy)
 }
 
@@ -244,7 +293,8 @@ fn spawn_watcher(app: AppHandle) {
     let generation = WATCH_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(2));
-        if STOPPING.load(Ordering::Relaxed) || WATCH_GENERATION.load(Ordering::SeqCst) != generation {
+        if STOPPING.load(Ordering::Relaxed) || WATCH_GENERATION.load(Ordering::SeqCst) != generation
+        {
             return;
         }
         enum Fix {
@@ -254,16 +304,23 @@ fn spawn_watcher(app: AppHandle) {
             /// Gone (it died with Explorer): build a new one.
             Rebuild,
         }
-        let fix = match app.get_webview_window(&current_label()).and_then(|w| w.hwnd().ok()) {
+        let fix = match app
+            .get_webview_window(&current_label())
+            .and_then(|w| w.hwnd().ok())
+        {
             None => Fix::Rebuild,
             Some(h) => unsafe {
                 if !IsWindow(Some(h)).as_bool() {
                     Fix::Rebuild
                 } else {
-                    let progman = FindWindowW(w!("Progman"), None).map(|p| p.0 as isize).unwrap_or(0);
+                    let progman = FindWindowW(w!("Progman"), None)
+                        .map(|p| p.0 as isize)
+                        .unwrap_or(0);
                     let expected = EXPECTED_PARENT.load(Ordering::Relaxed);
                     let parent = GetParent(h).map(|p| p.0 as isize).unwrap_or(0);
-                    if needs_reattach(parent, progman, (expected != 0).then_some(expected)) || window_needs_resize(h) {
+                    if needs_reattach(parent, progman, (expected != 0).then_some(expected))
+                        || window_needs_resize(h)
+                    {
                         Fix::Reattach(h.0 as isize)
                     } else {
                         Fix::Nothing
@@ -328,18 +385,32 @@ mod tests {
     use super::*;
 
     fn tree(defview_in_progman: bool, workerw: Option<isize>) -> DesktopTree {
-        DesktopTree { progman: 10, defview_in_progman, defview: 20, workerw_behind_defview: workerw }
+        DesktopTree {
+            progman: 10,
+            defview_in_progman,
+            defview: 20,
+            workerw_behind_defview: workerw,
+        }
     }
 
     #[test]
     fn progman_child_layout_wins_when_icons_live_in_progman() {
-        assert_eq!(pick_strategy(&tree(true, Some(30))), Some(AttachStrategy::ProgmanChild));
-        assert_eq!(pick_strategy(&tree(true, None)), Some(AttachStrategy::ProgmanChild));
+        assert_eq!(
+            pick_strategy(&tree(true, Some(30))),
+            Some(AttachStrategy::ProgmanChild)
+        );
+        assert_eq!(
+            pick_strategy(&tree(true, None)),
+            Some(AttachStrategy::ProgmanChild)
+        );
     }
 
     #[test]
     fn classic_layout_uses_the_workerw_behind_the_icons() {
-        assert_eq!(pick_strategy(&tree(false, Some(30))), Some(AttachStrategy::WorkerW));
+        assert_eq!(
+            pick_strategy(&tree(false, Some(30))),
+            Some(AttachStrategy::WorkerW)
+        );
     }
 
     #[test]
@@ -381,14 +452,26 @@ mod tests {
     fn a_window_that_no_longer_matches_the_monitor_needs_resizing() {
         let monitor = (0, 0, 1920, 1080);
         assert!(!needs_resize((0, 0, 1920, 1080), monitor));
-        assert!(needs_resize((0, 0, 1536, 864), monitor), "scale went from 125 % to 100 %");
-        assert!(needs_resize((0, 0, 1920, 1080), (0, 0, 2560, 1440)), "another resolution");
-        assert!(needs_resize((1920, 0, 1920, 1080), monitor), "the primary monitor moved");
+        assert!(
+            needs_resize((0, 0, 1536, 864), monitor),
+            "scale went from 125 % to 100 %"
+        );
+        assert!(
+            needs_resize((0, 0, 1920, 1080), (0, 0, 2560, 1440)),
+            "another resolution"
+        );
+        assert!(
+            needs_resize((1920, 0, 1920, 1080), monitor),
+            "the primary monitor moved"
+        );
     }
 
     #[test]
     fn monitor_rect_is_origin_plus_size_in_physical_pixels() {
         assert_eq!(monitor_window_rect((0, 0, 1920, 1080)), (0, 0, 1920, 1080));
-        assert_eq!(monitor_window_rect((-1920, 0, 0, 1080)), (-1920, 0, 1920, 1080));
+        assert_eq!(
+            monitor_window_rect((-1920, 0, 0, 1080)),
+            (-1920, 0, 1920, 1080)
+        );
     }
 }

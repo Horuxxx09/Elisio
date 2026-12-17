@@ -5,18 +5,28 @@
 /// Pixels on the screen → CSS pixels inside the wallpaper window, whose
 /// top-left corner is at `monitor_origin`.
 pub fn to_css_point(px: (i32, i32), monitor_origin: (i32, i32), scale: f64) -> (f64, f64) {
-    ((px.0 - monitor_origin.0) as f64 / scale, (px.1 - monitor_origin.1) as f64 / scale)
+    (
+        (px.0 - monitor_origin.0) as f64 / scale,
+        (px.1 - monitor_origin.1) as f64 / scale,
+    )
 }
 
 /// Windows' DPI (96 = 100 %) as a scale factor. Read live: the number tao stores for a child
 /// window goes stale when the screen scale changes.
 pub fn dpi_scale(dpi: u32) -> f64 {
-    if dpi == 0 { 1.0 } else { dpi as f64 / 96.0 }
+    if dpi == 0 {
+        1.0
+    } else {
+        dpi as f64 / 96.0
+    }
 }
 
 /// Windows that make up the bare desktop (the cursor is "on the desktop" over these).
 pub fn is_desktop_class(class_name: &str) -> bool {
-    matches!(class_name, "Progman" | "WorkerW" | "SHELLDLL_DefView" | "SysListView32")
+    matches!(
+        class_name,
+        "Progman" | "WorkerW" | "SHELLDLL_DefView" | "SysListView32"
+    )
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -51,7 +61,9 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager};
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
-use windows::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetCursorPos, IsChild, WindowFromPoint};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetClassNameW, GetCursorPos, IsChild, WindowFromPoint,
+};
 
 static GUARD: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
 
@@ -101,7 +113,10 @@ pub fn start_input(app: &AppHandle) {
             let now = read(&app);
             if let (Some(before), Some(after)) = (previous.as_ref(), now.as_ref()) {
                 for kind in mouse_events(before, after) {
-                    crate::wallpaper::push(&app, &json!({ "t": "mouse", "type": kind, "x": after.x, "y": after.y }));
+                    crate::wallpaper::push(
+                        &app,
+                        &json!({ "t": "mouse", "type": kind, "x": after.x, "y": after.y }),
+                    );
                 }
             }
             previous = now;
@@ -159,19 +174,37 @@ mod tests {
 
     #[test]
     fn moving_fires_mousemove() {
-        assert_eq!(mouse_events(&at(5.0, 5.0, false), &at(6.0, 5.0, false)), vec!["mousemove"]);
-        assert_eq!(mouse_events(&at(5.0, 5.0, false), &at(5.0, 9.5, false)), vec!["mousemove"]);
+        assert_eq!(
+            mouse_events(&at(5.0, 5.0, false), &at(6.0, 5.0, false)),
+            vec!["mousemove"]
+        );
+        assert_eq!(
+            mouse_events(&at(5.0, 5.0, false), &at(5.0, 9.5, false)),
+            vec!["mousemove"]
+        );
     }
 
     #[test]
     fn pressing_fires_mousedown_and_releasing_fires_mouseup_then_click() {
-        assert_eq!(mouse_events(&at(5.0, 5.0, false), &at(5.0, 5.0, true)), vec!["mousedown"]);
-        assert_eq!(mouse_events(&at(5.0, 5.0, true), &at(5.0, 5.0, false)), vec!["mouseup", "click"]);
+        assert_eq!(
+            mouse_events(&at(5.0, 5.0, false), &at(5.0, 5.0, true)),
+            vec!["mousedown"]
+        );
+        assert_eq!(
+            mouse_events(&at(5.0, 5.0, true), &at(5.0, 5.0, false)),
+            vec!["mouseup", "click"]
+        );
     }
 
     #[test]
     fn moving_while_pressing_moves_first() {
-        assert_eq!(mouse_events(&at(5.0, 5.0, false), &at(8.0, 5.0, true)), vec!["mousemove", "mousedown"]);
-        assert_eq!(mouse_events(&at(5.0, 5.0, true), &at(8.0, 5.0, true)), vec!["mousemove"]);
+        assert_eq!(
+            mouse_events(&at(5.0, 5.0, false), &at(8.0, 5.0, true)),
+            vec!["mousemove", "mousedown"]
+        );
+        assert_eq!(
+            mouse_events(&at(5.0, 5.0, true), &at(8.0, 5.0, true)),
+            vec!["mousemove"]
+        );
     }
 }

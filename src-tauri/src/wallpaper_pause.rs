@@ -18,8 +18,15 @@ pub fn should_pause(facts: &PauseFacts) -> bool {
 /// Windows rectangles are `(left, top, right, bottom)`. A window "covers" the
 /// monitor when it reaches every edge, give or take `tolerance` pixels (the
 /// taskbar is not part of a maximized window).
-pub fn covers_monitor(win: (i32, i32, i32, i32), monitor: (i32, i32, i32, i32), tolerance: i32) -> bool {
-    win.0 <= monitor.0 + tolerance && win.1 <= monitor.1 + tolerance && win.2 >= monitor.2 - tolerance && win.3 >= monitor.3 - tolerance
+pub fn covers_monitor(
+    win: (i32, i32, i32, i32),
+    monitor: (i32, i32, i32, i32),
+    tolerance: i32,
+) -> bool {
+    win.0 <= monitor.0 + tolerance
+        && win.1 <= monitor.1 + tolerance
+        && win.2 >= monitor.2 - tolerance
+        && win.3 >= monitor.3 - tolerance
 }
 
 // ---------------------------------------------------------------------------
@@ -34,11 +41,14 @@ use tauri::AppHandle;
 use windows::core::BOOL;
 use windows::Win32::Foundation::{HWND, LPARAM, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
-use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow, HMONITOR, MONITORINFO, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTOPRIMARY};
+use windows::Win32::Graphics::Gdi::{
+    GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow, HMONITOR, MONITORINFO,
+    MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTOPRIMARY,
+};
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetClassNameW, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, GWL_EXSTYLE,
-    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
+    EnumWindows, GetClassNameW, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId, IsIconic,
+    IsWindowVisible, IsZoomed, GWL_EXSTYLE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
 };
 
 /// Taskbar plus a margin; at 125 % scaling the taskbar alone is 60 px.
@@ -69,7 +79,9 @@ unsafe extern "system" fn visit(hwnd: HWND, lparam: LPARAM) -> BOOL {
         return true.into();
     }
     let mut cloaked = 0u32;
-    if DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &mut cloaked as *mut _ as *mut _, 4).is_ok() && cloaked != 0 {
+    if DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &mut cloaked as *mut _ as *mut _, 4).is_ok()
+        && cloaked != 0
+    {
         return true.into();
     }
     let mut pid = 0u32;
@@ -94,7 +106,9 @@ unsafe extern "system" fn visit(hwnd: HWND, lparam: LPARAM) -> BOOL {
     if GetWindowRect(hwnd, &mut r).is_err() {
         return true.into();
     }
-    if IsZoomed(hwnd).as_bool() || covers_monitor((r.left, r.top, r.right, r.bottom), scan.rect, TOLERANCE) {
+    if IsZoomed(hwnd).as_bool()
+        || covers_monitor((r.left, r.top, r.right, r.bottom), scan.rect, TOLERANCE)
+    {
         scan.found = Some(class);
         return false.into();
     }
@@ -104,14 +118,25 @@ unsafe extern "system" fn visit(hwnd: HWND, lparam: LPARAM) -> BOOL {
 /// The class of a window that hides the desktop of the main monitor, if any.
 fn covering_window() -> Option<String> {
     unsafe {
-        let monitor = MonitorFromPoint(windows::Win32::Foundation::POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
-        let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let monitor = MonitorFromPoint(
+            windows::Win32::Foundation::POINT { x: 0, y: 0 },
+            MONITOR_DEFAULTTOPRIMARY,
+        );
+        let mut info = MONITORINFO {
+            cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+            ..Default::default()
+        };
         if !GetMonitorInfoW(monitor, &mut info).as_bool() {
             return None;
         }
         let mut scan = Scan {
             monitor,
-            rect: (info.rcMonitor.left, info.rcMonitor.top, info.rcMonitor.right, info.rcMonitor.bottom),
+            rect: (
+                info.rcMonitor.left,
+                info.rcMonitor.top,
+                info.rcMonitor.right,
+                info.rcMonitor.bottom,
+            ),
             own_pid: std::process::id(),
             found: None,
         };
@@ -139,7 +164,12 @@ pub fn evaluate(app: &AppHandle) {
         }
     }
     let (user_paused, pause_on_battery) = crate::wallpaper::pause_inputs();
-    let facts = PauseFacts { covered: cover.is_some(), on_battery: on_battery(), pause_on_battery, user_paused };
+    let facts = PauseFacts {
+        covered: cover.is_some(),
+        on_battery: on_battery(),
+        pause_on_battery,
+        user_paused,
+    };
     crate::wallpaper::apply_pause(app, should_pause(&facts));
 }
 
@@ -171,8 +201,18 @@ pub fn stop_watcher() {
 mod tests {
     use super::*;
 
-    fn facts(covered: bool, on_battery: bool, pause_on_battery: bool, user_paused: bool) -> PauseFacts {
-        PauseFacts { covered, on_battery, pause_on_battery, user_paused }
+    fn facts(
+        covered: bool,
+        on_battery: bool,
+        pause_on_battery: bool,
+        user_paused: bool,
+    ) -> PauseFacts {
+        PauseFacts {
+            covered,
+            on_battery,
+            pause_on_battery,
+            user_paused,
+        }
     }
 
     #[test]

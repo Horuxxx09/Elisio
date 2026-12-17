@@ -8,7 +8,10 @@ pub const HEIGHT_CAP: u32 = 1080;
 
 /// True for codecs WebView2 may fail on and ffmpeg can turn into H.264.
 pub fn needs_transcode(codec: &str) -> bool {
-    !matches!(codec.trim().to_lowercase().as_str(), "h264" | "vp8" | "vp9" | "av1")
+    !matches!(
+        codec.trim().to_lowercase().as_str(),
+        "h264" | "vp8" | "vp9" | "av1"
+    )
 }
 
 pub fn ffmpeg_args(input: &Path, output: &Path, height_cap: u32) -> Vec<String> {
@@ -47,24 +50,44 @@ pub fn ffmpeg_args(input: &Path, output: &Path, height_cap: u32) -> Vec<String> 
 }
 
 pub fn ffprobe_codec_args(file: &Path) -> Vec<String> {
-    ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0"]
-        .iter()
-        .map(|s| s.to_string())
-        .chain([file.to_string_lossy().into_owned()])
-        .collect()
+    [
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=codec_name",
+        "-of",
+        "csv=p=0",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .chain([file.to_string_lossy().into_owned()])
+    .collect()
 }
 
 pub fn ffprobe_duration_args(file: &Path) -> Vec<String> {
-    ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0"]
-        .iter()
-        .map(|s| s.to_string())
-        .chain([file.to_string_lossy().into_owned()])
-        .collect()
+    [
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration",
+        "-of",
+        "csv=p=0",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .chain([file.to_string_lossy().into_owned()])
+    .collect()
 }
 
 /// First non-empty line of ffprobe's output.
 pub fn parse_probe_value(stdout: &str) -> Option<String> {
-    stdout.lines().map(str::trim).find(|l| !l.is_empty()).map(String::from)
+    stdout
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .map(String::from)
 }
 
 /// Microseconds from an ffmpeg `-progress` line such as `out_time_us=1234000`.
@@ -83,7 +106,8 @@ pub fn percent(done_us: u64, total_us: u64) -> u8 {
 /// The `LivelyInfo.json` text with `FileName` replaced.
 pub fn with_file_name(info_json: &str, new_name: &str) -> Result<String, String> {
     let mut value: serde_json::Value =
-        serde_json::from_str(info_json.trim_start_matches('\u{feff}')).map_err(|e| format!("LivelyInfo.json: {e}"))?;
+        serde_json::from_str(info_json.trim_start_matches('\u{feff}'))
+            .map_err(|e| format!("LivelyInfo.json: {e}"))?;
     value["FileName"] = new_name.into();
     serde_json::to_string_pretty(&value).map_err(|e| e.to_string())
 }
@@ -93,10 +117,21 @@ pub fn find_tool(name: &str) -> Option<PathBuf> {
     let exe = format!("{name}.exe");
     let local = PathBuf::from(std::env::var_os("LOCALAPPDATA")?);
     let mut candidates: Vec<PathBuf> = std::env::var_os("PATH")
-        .map(|path| std::env::split_paths(&path).map(|dir| dir.join(&exe)).collect())
+        .map(|path| {
+            std::env::split_paths(&path)
+                .map(|dir| dir.join(&exe))
+                .collect()
+        })
         .unwrap_or_default();
-    candidates.push(local.join("Microsoft").join("WinGet").join("Links").join(&exe));
-    if let Ok(packages) = std::fs::read_dir(local.join("Microsoft").join("WinGet").join("Packages")) {
+    candidates.push(
+        local
+            .join("Microsoft")
+            .join("WinGet")
+            .join("Links")
+            .join(&exe),
+    );
+    if let Ok(packages) = std::fs::read_dir(local.join("Microsoft").join("WinGet").join("Packages"))
+    {
         let wanted = name.to_lowercase();
         for package in packages.flatten().filter(|p| {
             let folder = p.file_name().to_string_lossy().to_lowercase();
@@ -130,7 +165,8 @@ fn run_quiet(tool: &Path, args: &[String]) -> Result<String, String> {
 
 pub fn probe_codec(file: &Path) -> Result<String, String> {
     let ffprobe = find_tool("ffprobe").ok_or("ffprobe not found")?;
-    parse_probe_value(&run_quiet(&ffprobe, &ffprobe_codec_args(file))?).ok_or_else(|| "No video stream".to_string())
+    parse_probe_value(&run_quiet(&ffprobe, &ffprobe_codec_args(file))?)
+        .ok_or_else(|| "No video stream".to_string())
 }
 
 /// Converts the wallpaper's video to H.264 next to the original, points the
@@ -144,7 +180,9 @@ pub fn convert_in_place(dir: &Path, on_progress: &mut dyn FnMut(u8)) -> Result<S
     let input = dir.join(&entry.file_name);
     let codec = probe_codec(&input)?;
     if !needs_transcode(&codec) {
-        return Err(format!("The video is {codec}; converting it would not help"));
+        return Err(format!(
+            "The video is {codec}; converting it would not help"
+        ));
     }
     let ffprobe = find_tool("ffprobe").ok_or("ffprobe not found")?;
     let ffmpeg = find_tool("ffmpeg").ok_or("ffmpeg not found")?;
@@ -152,7 +190,10 @@ pub fn convert_in_place(dir: &Path, on_progress: &mut dyn FnMut(u8)) -> Result<S
         .and_then(|d| d.parse::<f64>().ok())
         .unwrap_or(0.0)
         * 1_000_000.0) as u64;
-    let stem = Path::new(&entry.file_name).file_stem().and_then(|s| s.to_str()).unwrap_or("video");
+    let stem = Path::new(&entry.file_name)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("video");
     let new_name = format!("{stem}.elisio.mp4");
     let output = dir.join(&new_name);
     let mut child = std::process::Command::new(&ffmpeg)
@@ -253,7 +294,11 @@ mod tests {
 
     #[test]
     fn with_file_name_changes_only_the_file_name() {
-        let out = with_file_name(r#"{"Title":"Appa","Type":7,"FileName":"a.mp4","Thumbnail":"t.jpg"}"#, "a.elisio.mp4").unwrap();
+        let out = with_file_name(
+            r#"{"Title":"Appa","Type":7,"FileName":"a.mp4","Thumbnail":"t.jpg"}"#,
+            "a.elisio.mp4",
+        )
+        .unwrap();
         let v: serde_json::Value = serde_json::from_str(&out).unwrap();
         assert_eq!(v["FileName"], "a.elisio.mp4");
         assert_eq!(v["Title"], "Appa");

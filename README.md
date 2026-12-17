@@ -20,6 +20,22 @@ Elisio es una versión personalizada de **[Bloom](https://github.com/little-syst
 <p align="center">
   <img src="docs/capturas/panel-calendario.png" alt="Calendario y temporizador" width="620" />
 </p>
+
+### Fondos animados
+
+Fondos de la biblioteca de Lively corriendo en Elisio, detrás de los íconos del escritorio (recortados para no mostrar los íconos): un fondo web con parallax, una medusa, una sala en 3D, un túnel que reacciona al audio, triángulos con luz y la lluvia de código.
+
+<p align="center">
+  <img src="docs/capturas/fondos-escritorio.png" alt="Seis fondos animados corriendo detrás del escritorio" />
+</p>
+
+Cada fondo trae sus propios controles, que se cambian desde la isla; y en Ajustes > Fondos se elige si arranca con Elisio, el volumen, cómo se ajusta a la pantalla y si se pausa con batería.
+
+<p align="center">
+  <img src="docs/capturas/fondos-propiedades.png" alt="Controles de un fondo en la pestaña Fondos de la isla" width="450" />
+  <img src="docs/capturas/fondos-ajustes.png" alt="Ajustes de Elisio, pestaña Fondos" width="450" />
+</p>
+
 ## Qué cambia respecto a Bloom 3.11.0
 
 - **Reproductor compacto**: barra de progreso ondulada, control de volumen siempre visible, insignia de nota en la carátula y letras sincronizadas desde [lrclib.net](https://lrclib.net).

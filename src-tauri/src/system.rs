@@ -211,7 +211,7 @@ fn round_percent(value: f64) -> u32 {
     value.round().clamp(0.0, 100.0) as u32
 }
 
-fn sample_metrics() -> SystemSnapshot {
+pub(crate) fn sample_metrics() -> SystemSnapshot {
     use windows::Win32::System::Performance::{PdhCollectQueryData, PDH_HQUERY};
     use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 

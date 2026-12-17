@@ -1,4 +1,4 @@
-import { Calendar, ClipboardList, Cpu, Music, NotebookPen, Search, Settings, SlidersHorizontal, Smartphone, ListChecks } from "lucide-react";
+import { Calendar, ClipboardList, Cpu, Image, Music, NotebookPen, Search, Settings, SlidersHorizontal, Smartphone, ListChecks } from "lucide-react";
 import type { ReactNode } from "react";
 import { t, useTranslation } from "../i18n";
 
@@ -8,6 +8,7 @@ export type TabId =
 	| "notes"
 	| "tasks"
 	| "clipboard"
+	| "wallpapers"
 	| "calendar"
 	| "command-center"
 	| "system"
@@ -23,6 +24,7 @@ const ICONS: Record<TabId, ReactNode> = {
 	notes: <NotebookPen size={16} />,
 	tasks: <ListChecks size={16} />,
 	clipboard: <ClipboardList size={16} />,
+	wallpapers: <Image size={16} />,
 	calendar: <Calendar size={16} />,
 	"command-center": <SlidersHorizontal size={16} />,
 	system: <Cpu size={16} />,
@@ -36,6 +38,7 @@ const LABEL_KEYS: Record<TabId, string> = {
 	notes: "notch.tabs.notes",
 	tasks: "notch.tabs.tasks",
 	clipboard: "notch.tabs.clipboard",
+	wallpapers: "notch.tabs.wallpapers",
 	calendar: "notch.tabs.calendar",
 	"command-center": "notch.tabs.controls",
 	system: "notch.tabs.system",

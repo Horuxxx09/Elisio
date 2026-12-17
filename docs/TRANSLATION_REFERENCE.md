@@ -53,6 +53,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.tabs.notch` | Notch |
 | `settings.tabs.dock` | Dock |
 | `settings.tabs.overlays` | Overlays |
+| `settings.tabs.wallpaper` | Wallpaper |
 | `settings.tabs.integrations` | Integrations |
 | `settings.tabs.about` | About |
 
@@ -188,6 +189,24 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.widgets.ram` | RAM |
 | `settings.widgets.disk` | Disk |
 | `settings.widgets.net` | Net |
+
+## Settings → Wallpaper
+
+| Reference key | English text |
+| --- | --- |
+| `settings.wallpaper.copy` | Animated wallpapers that play behind your desktop icons. |
+| `settings.wallpaper.group` | Animated wallpaper |
+| `settings.wallpaper.autostart` | Start with Elisio |
+| `settings.wallpaper.autostartDesc` | Bring back the last wallpaper when Elisio opens. |
+| `settings.wallpaper.volume` | Sound volume |
+| `settings.wallpaper.volumeDesc` | For video wallpapers. YouTube wallpapers have no sound. |
+| `settings.wallpaper.fit` | How it fits the screen |
+| `settings.wallpaper.fitDesc` | For videos and images. |
+| `settings.wallpaper.fitFill` | Fill (crop the edges) |
+| `settings.wallpaper.fitFit` | Fit (show it all) |
+| `settings.wallpaper.fitStretch` | Stretch |
+| `settings.wallpaper.pauseBattery` | Pause on battery |
+| `settings.wallpaper.pauseBatteryDesc` | Saves power when the laptop is unplugged. It also pauses by itself when a window covers the screen. |
 
 ## Settings → Overlays
 
@@ -406,6 +425,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `notch.tabs.controls` | Controls |
 | `notch.tabs.system` | System |
 | `notch.tabs.devices` | Devices |
+| `notch.tabs.wallpapers` | Wallpapers |
 | `notch.tabs.settings` | Settings |
 
 ## Notch → Notes
@@ -413,6 +433,31 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | Reference key | English text |
 | --- | --- |
 | `notch.notes.placeholder` | Write a quick note… |
+
+## Notch → Wallpapers
+
+| Reference key | English text |
+| --- | --- |
+| `notch.wallpapers.addTitle` | Add wallpaper |
+| `notch.wallpapers.optionFile` | From a file… |
+| `notch.wallpapers.optionYoutube` | YouTube link… |
+| `notch.wallpapers.optionLively` | Import from Lively |
+| `notch.wallpapers.fileFilter` | Videos and images |
+| `notch.wallpapers.youtubePlaceholder` | Paste a YouTube link… |
+| `notch.wallpapers.addYoutube` | Add YouTube wallpaper |
+| `notch.wallpapers.empty` | No wallpapers yet |
+| `notch.wallpapers.imported` | Imported {{count}} |
+| `notch.wallpapers.pause` | Pause wallpaper |
+| `notch.wallpapers.resume` | Resume wallpaper |
+| `notch.wallpapers.turnOff` | Turn off wallpaper |
+| `notch.wallpapers.properties` | Settings for this wallpaper |
+| `notch.wallpapers.back` | Back |
+| `notch.wallpapers.remove` | Remove from library |
+| `notch.wallpapers.removeConfirm` | Click again to remove |
+| `notch.wallpapers.noProperties` | This wallpaper has no settings |
+| `notch.wallpapers.connecting` | Connecting… |
+| `notch.wallpapers.converting` | Converting video… |
+| `notch.wallpapers.error` | Could not play: |
 
 ## Notch → Tasks
 

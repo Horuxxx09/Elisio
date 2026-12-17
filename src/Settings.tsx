@@ -5,7 +5,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Effect } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { X, Settings, Palette, PanelTop, Monitor, Layers, Info, Megaphone, Plug } from "lucide-react";
+import { X, Settings, Palette, PanelTop, Monitor, Layers, Info, Megaphone, Plug, Image } from "lucide-react";
 import { IntegrationsTab } from "./settings/IntegrationsTab";
 import {
 	useSettings,
@@ -14,6 +14,7 @@ import {
 	NotchTab,
 	DockTab,
 	OverlaysTab,
+	WallpaperTab,
 	AboutTab
 } from "./settings/index";
 import type { SettingsTab } from "./settings/index";
@@ -30,6 +31,7 @@ const TABS: { id: SettingsTab; icon: typeof Settings }[] = [
 	{ id: "notch", icon: PanelTop },
 	{ id: "dock", icon: Monitor },
 	{ id: "overlays", icon: Layers },
+	{ id: "wallpaper", icon: Image },
 	{ id: "integrations", icon: Plug },
 	{ id: "about", icon: Info }
 ];
@@ -41,6 +43,7 @@ function getTAB_COPY(): Record<SettingsTab, string> {
 		notch: t("ui.settings.chooseWhatAppearsAtTheTopOfYourScreen"),
 		dock: t("ui.settings.shapeTheTaskbarReplacementAroundYourWorkflow"),
 		overlays: t("ui.settings.keepQuickControlsVisibleOnlyWhenYouNeedThem"),
+		wallpaper: t("settings.wallpaper.copy"),
 		integrations: t("ui.settings.connectYourAppsAndServicesToBloom"),
 		about: t("ui.settings.versionUpdatesAndYourSettingsData")
 	};
@@ -367,6 +370,7 @@ function SettingsApp() {
 							toggleBrightnessEdge={settings.toggleBrightnessEdge}
 						/>
 					)}
+					{activeTab === "wallpaper" && <WallpaperTab />}
 					{activeTab === "about" && (
 						<AboutTab
 							appVersion={settings.appVersion}
